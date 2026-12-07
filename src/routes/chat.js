@@ -287,7 +287,7 @@ router.post("/message", async (req, res, next) => {
           email: req.user.email
         })
       : null;
-    const { message, actionChoice, clientTimezone, referenceText } = req.body;
+    const { message, actionChoice, clientTimezone, referenceText, clientLocation } = req.body;
     if (!message) return res.status(400).json({ error: "message is required" });
     const selectedReferenceText = String(referenceText || "").trim().slice(0, 500);
     const semanticMessage = selectedReferenceText
@@ -1858,7 +1858,8 @@ router.post("/message", async (req, res, next) => {
           message,
           crisisScore: 1,
           preferredContactId:
-            user.crisisGuard?.contactId || crisisContact?._id || null
+            user.crisisGuard?.contactId || crisisContact?._id || null,
+          clientLocation
         }),
       memoryEnabled: isCompanionModeTurn
     });
@@ -2947,10 +2948,22 @@ router.get("/voice-calls/overview", async (req, res, next) => {
     const userId = req.user._id;
     const terminalStates = new Set(["completed", "rejected", "no_pickup", "cancelled", "failed"]);
     const activeStates = new Set(["queued", "dialing", "ringing", "in_progress", "streaming"]);
+    const aiModeParam = String(req.query.aiMode || "").toLowerCase();
+    const aiModeFilter = aiModeParam === "true" ? true : aiModeParam === "false" ? false : null;
+    const aiModeQuery =
+      aiModeFilter === null
+        ? {}
+        : aiModeFilter
+          ? { aiMode: true }
+          : { $or: [{ aiMode: false }, { aiMode: { $exists: false } }] };
+    const roleParam = String(req.query.role || "").trim();
+    const roleQuery = roleParam ? { aiRole: roleParam } : {};
 
     // Reconcile latest active call status directly from Twilio (fast path, avoids stale UI).
     const latestActive = await VoiceRelayCall.findOne({
       userId,
+      ...roleQuery,
+      ...aiModeQuery,
       status: { $in: Array.from(activeStates) },
       $or: [{ terminalStatus: "" }, { terminalStatus: null }]
     })
@@ -2985,6 +2998,8 @@ router.get("/voice-calls/overview", async (req, res, next) => {
     await VoiceRelayCall.updateMany(
       {
         userId,
+        ...roleQuery,
+        ...aiModeQuery,
         status: "in_progress",
         $or: [{ terminalStatus: "" }, { terminalStatus: null }],
         updatedAt: { $lt: new Date(Date.now() - 120000) }
@@ -3002,7 +3017,7 @@ router.get("/voice-calls/overview", async (req, res, next) => {
       }
     );
 
-    const calls = await VoiceRelayCall.find({ userId })
+    const calls = await VoiceRelayCall.find({ userId, ...aiModeQuery, ...roleQuery })
       .sort({ updatedAt: -1, createdAt: -1 })
       .limit(20)
       .populate("contactId", "name")
@@ -3022,7 +3037,7 @@ router.get("/voice-calls/overview", async (req, res, next) => {
     });
     if (repairTarget?._id) {
       await maybeExtractVoiceCallIntelligence(repairTarget._id, { force: true });
-      const refreshedCalls = await VoiceRelayCall.find({ userId })
+      const refreshedCalls = await VoiceRelayCall.find({ userId, ...aiModeQuery, ...roleQuery })
         .sort({ updatedAt: -1, createdAt: -1 })
         .limit(20)
         .populate("contactId", "name")
@@ -3110,8 +3125,20 @@ router.delete("/voice-calls/logs", async (req, res, next) => {
   try {
     const userId = req.user._id;
     const terminalStates = ["completed", "rejected", "no_pickup", "cancelled", "failed"];
+    const aiModeParam = String(req.query.aiMode || "").toLowerCase();
+    const aiModeFilter = aiModeParam === "true" ? true : aiModeParam === "false" ? false : null;
+    const aiModeQuery =
+      aiModeFilter === null
+        ? {}
+        : aiModeFilter
+          ? { aiMode: true }
+          : { $or: [{ aiMode: false }, { aiMode: { $exists: false } }] };
+    const roleParam = String(req.query.role || "").trim();
+    const roleQuery = roleParam ? { aiRole: roleParam } : {};
     const result = await VoiceRelayCall.deleteMany({
       userId,
+      ...roleQuery,
+      ...aiModeQuery,
       $or: [{ status: { $in: terminalStates } }, { terminalStatus: { $in: terminalStates } }]
     });
     res.json({ ok: true, deletedCount: Number(result?.deletedCount || 0) });

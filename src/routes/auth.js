@@ -50,13 +50,13 @@ async function issuePasswordResetEmail(req, user) {
   const resetLink = buildResetLink(req, { email: user.email, rawToken });
   await sendSystemEmail({
     to: user.email,
-    subject: "Dispatcher.AI password reset link",
+    subject: "NitiVox.AI password reset link",
     text:
       `Hi ${user.name || ""},\n\n` +
       `Use this link to set a new password:\n${resetLink}\n\n` +
       `This link expires in 30 minutes.\n\n` +
       `If you did not request this, you can ignore this email.\n\n` +
-      `- Dispatcher.AI`
+      `- NitiVox.AI`
   });
 }
 
@@ -290,9 +290,81 @@ router.get("/me", requireAuth, async (req, res) => {
       id: req.user._id,
       name: req.user.name,
       email: req.user.email,
-      phone: req.user.phone || ""
+      phone: req.user.phone || "",
+      voiceCompanionRole: req.user.preferences?.voiceCompanionRole || "supportive_companion",
+      voiceCompanionGender: req.user.preferences?.voiceCompanionGender || "unspecified",
+      voiceCompanionRoleNames: req.user.preferences?.voiceCompanionRoleNames || {}
     }
   });
 });
 
+router.put("/phone", requireAuth, async (req, res, next) => {
+  try {
+    if (req.user?.isGuest) return res.status(403).json({ error: "Guest users cannot update phone." });
+    if (String(req.user.phone || "").trim()) {
+      return res.status(409).json({ error: "Phone is already set and cannot be changed." });
+    }
+    const phone = String(req.body?.phone || "").trim();
+    if (!phone) return res.status(400).json({ error: "phone is required" });
+    req.user.phone = phone;
+    await req.user.save();
+    res.json({ ok: true, phone });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put("/voice-companion-role", requireAuth, async (req, res, next) => {
+  try {
+    if (req.user?.isGuest) return res.status(403).json({ error: "Guest users cannot update role." });
+    const role = String(req.body?.role || "").trim();
+    if (!role) return res.status(400).json({ error: "role is required" });
+    req.user.preferences = req.user.preferences || {};
+    req.user.preferences.voiceCompanionRole = role;
+    await req.user.save();
+    res.json({ ok: true, role });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put("/voice-companion-gender", requireAuth, async (req, res, next) => {
+  try {
+    if (req.user?.isGuest) return res.status(403).json({ error: "Guest users cannot update gender." });
+    if (String(req.user.preferences?.voiceCompanionGender || "unspecified") !== "unspecified") {
+      return res.status(409).json({ error: "Gender is already set and cannot be changed." });
+    }
+    const gender = String(req.body?.gender || "").trim() || "unspecified";
+    if (gender === "unspecified") return res.status(400).json({ error: "gender is required" });
+    req.user.preferences = req.user.preferences || {};
+    req.user.preferences.voiceCompanionGender = gender;
+    await req.user.save();
+    res.json({ ok: true, gender });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put("/voice-companion-role-names", requireAuth, async (req, res, next) => {
+  try {
+    if (req.user?.isGuest) return res.status(403).json({ error: "Guest users cannot update role names." });
+    const role = String(req.body?.role || "").trim();
+    const name = String(req.body?.name || "").trim();
+    if (!role) return res.status(400).json({ error: "role is required" });
+    req.user.preferences = req.user.preferences || {};
+    const map = req.user.preferences.voiceCompanionRoleNames || {};
+    if (name) {
+      map[role] = name;
+    } else {
+      delete map[role];
+    }
+    req.user.preferences.voiceCompanionRoleNames = map;
+    await req.user.save();
+    res.json({ ok: true, role, name, roleNames: map });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;
+

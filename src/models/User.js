@@ -13,9 +13,19 @@ const userSchema = new mongoose.Schema(
     preferences: {
       topics: { type: [String], default: [] },
       language: { type: String, default: "en" },
+      voiceCompanionRole: { type: String, default: "supportive_companion" },
+      voiceCompanionGender: { type: String, default: "unspecified" },
+      voiceCompanionRoleNames: { type: Object, default: {} },
       familyGreetingStyle: { type: String, enum: ["auto", "namaste", "hello"], default: "auto" },
       calendarOptIn: { type: Boolean, default: false },
       healthOptIn: { type: Boolean, default: false }
+    },
+    nitiVox: {
+      preferredLanguage: { type: String, default: "hinglish" },
+      bodyDoubleRole: { type: String, default: "supportive_companion" },
+      ghostModeEnabled: { type: Boolean, default: true },
+      ambientMonitoringEnabled: { type: Boolean, default: false },
+      telegramCommandCenterEnabled: { type: Boolean, default: true }
     },
     healthSnapshot: {
       sleepHours: Number,

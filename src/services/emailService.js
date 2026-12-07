@@ -30,7 +30,7 @@ export async function sendTrustedContactAlertEmail({ to, userName, subject, text
 
 export async function sendSystemEmail({ to, subject, text }) {
   const cfg = getMailer();
-  const finalSubject = String(subject || "").trim() || "Dispatcher.AI notification";
+  const finalSubject = String(subject || "").trim() || "NitiVox.AI notification";
   const finalText = String(text || "").trim();
 
   if (!cfg) {
@@ -55,3 +55,4 @@ export async function sendSystemEmail({ to, subject, text }) {
     messageId: result.messageId
   };
 }
+

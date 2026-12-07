@@ -57,7 +57,7 @@ export async function api(path, options = {}) {
 export async function requireSession() {
   const token = getToken();
   if (!token) {
-    window.location.href = "/login.html";
+    window.location.href = "/login";
     return null;
   }
   try {
@@ -65,7 +65,7 @@ export async function requireSession() {
     return data.user;
   } catch (err) {
     clearToken();
-    window.location.href = "/login.html";
+    window.location.href = "/login";
     return null;
   }
 }

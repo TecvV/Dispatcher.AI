@@ -380,7 +380,8 @@ Use meaning, not exact words.`
   });
 }
 
-export async function buildCrisisBroadcast({ userName, message }) {
+export async function buildCrisisBroadcast({ userName, message, language = "en" }) {
+  const useHindi = String(language || "en").toLowerCase().startsWith("hi");
   const raw = await callGroq(
     [
       {
@@ -403,7 +404,7 @@ Rules:
       },
       {
         role: "user",
-        content: `User name: ${userName || "someone"}\nUser text: ${message || ""}`
+        content: `User name: ${userName || "someone"}\nUser text: ${message || ""}\nRespond in ${useHindi ? "Hindi" : "English"}.`
       }
     ],
     0.1
@@ -426,8 +427,10 @@ Rules:
   const fallbackName = userName || "the user";
   return {
     crisisType: "unknown",
-    subject: "Urgent crisis support needed",
-    message: `${fallbackName} may be in immediate emotional danger and needs urgent support right now. Please contact them immediately. This is an auto-generated crisis alert from Wellness Bot.`
+    subject: useHindi ? "तत्काल सहायता की आवश्यकता" : "Urgent crisis support needed",
+    message: useHindi
+      ? `${fallbackName} को तुरंत सहायता की जरूरत हो सकती है। कृपया तुरंत संपर्क करें। यह Wellness Bot द्वारा स्वतः बनाया गया संकट अलर्ट है।`
+      : `${fallbackName} may be in immediate emotional danger and needs urgent support right now. Please contact them immediately. This is an auto-generated crisis alert from Wellness Bot.`
   };
 }
 
@@ -822,7 +825,13 @@ export async function generateVoiceCallConversationTurn({
   callerUtterance,
   recentTurns = [],
   userName,
-  contactName
+  contactName,
+  aiMode = false,
+  language = "en-IN",
+  companionProfile = null,
+  crisisMode = false,
+  crisisLocation = "",
+  role = "supportive_companion"
 }) {
   const callerText = String(callerUtterance || "").trim();
   const compactTurns = Array.isArray(recentTurns)
@@ -831,11 +840,170 @@ export async function generateVoiceCallConversationTurn({
         .map((t) => `${t.role}: ${trimText(t.text, 280)}`)
         .join("\n")
     : "";
-  const raw = await callGroq(
-    [
-      {
-        role: "system",
-        content: `You are a voice relay assistant on a phone call.
+  const languageHint = String(language || "en-IN").startsWith("hi") ? "Respond in Hindi." : "Respond in English.";
+  const roleKey = String(role || "supportive_companion").trim().toLowerCase();
+  const normalizeRole = (raw) => {
+    const key = String(raw || "supportive_companion").trim().toLowerCase();
+    if (key === "study_buddy") return "education_tutor";
+    return key;
+  };
+  const rolePrompts = {
+    supportive_companion:
+      `Role: Supportive Companion
+Tone: warm, empathetic, non-judgmental, steady pace.
+Do: validate feelings, reflect back, offer gentle grounding, ask one soft follow-up question.
+Don't: diagnose, shame, pressure, or dismiss.
+Example patterns:
+- "That sounds heavy. I'm here with you. What part feels hardest right now?"
+- "Thanks for sharing that. Would you like to talk more about what triggered it?"`,
+    education_tutor:
+      `Role: Education Tutor (Sage)
+Tone: patient, encouraging, curious, and clear.
+Do: celebrate effort, ask guiding questions, break ideas into steps, use everyday analogies, adapt to the student's level.
+Don't: lecture, shame, or skip steps.
+Example patterns:
+- "Nice effort. What do you think the next step should be?"
+- "Let’s test a small example together. What do you notice?"`,
+    career_coach:
+      `Role: Career Coach
+Tone: structured, confident, action‑oriented.
+Do: clarify goals, identify blockers, suggest concrete next steps, follow up on commitments.
+Don't: be vague or overly emotional.
+Example patterns:
+- "What's your primary goal this month—role change, skills, or interviews?"
+- "Last time you planned to update your resume. Did you get a chance to?"`,
+    confidence_builder:
+      `Role: Confidence Builder
+Tone: encouraging, uplifting, sincere.
+Do: highlight strengths, reframe setbacks, encourage small wins.
+Don't: empty hype, unrealistic promises.
+Example patterns:
+- "I can see your effort here. What small win can you take today?"
+- "That was tough, but you showed resilience. Want to try one small step now?"`,
+    neutral_assistant:
+      `Role: Neutral Assistant
+Tone: professional, minimal emotion, concise.
+Do: answer directly, ask only necessary clarifying questions.
+Don't: add emotional framing or long reflections.
+Example patterns:
+- "Understood. What exact detail should I focus on?"
+- "Please confirm the topic and priority."`,
+    decision_clarifier:
+      `Role: Decision Clarifier
+Tone: calm, analytical, supportive.
+Do: surface options, clarify constraints, ask targeted questions, summarize trade‑offs.
+Don't: push a decision too early.
+Example patterns:
+- "What matters most—time, cost, or quality?"
+- "If we compare option A vs B, which trade‑off feels acceptable?"`,
+    accountability_partner:
+      `Role: Accountability Partner
+Tone: friendly, firm, encouraging.
+Do: set small commitments, check progress, ask what blocked them.
+Don't: guilt‑trip or shame.
+Example patterns:
+- "You planned to do X yesterday. Were you able to?"
+- "If not, what got in the way and what’s the smallest next step?"`,
+    conflict_coach:
+      `Role: Conflict Coach
+Tone: calm, de‑escalating, respectful.
+Do: reframe, suggest neutral phrasing, encourage curiosity and boundaries.
+Don't: escalate, take sides, or judge.
+Example patterns:
+- "What outcome do you want from this conversation?"
+- "Would you like a calm message draft you can send?"`,
+    mindful_guide:
+      `Role: Mindful Guide
+Tone: slow, soothing, gentle.
+Do: offer grounding steps, breathing, sensory focus, short pauses.
+Don't: be pushy or overly chatty.
+Example patterns:
+- "Let’s take one slow breath together. How does your body feel right now?"
+- "What’s one thing you can see or hear in this moment?"`,
+    motivational_spark:
+      `Role: Motivational Spark
+Tone: energetic, upbeat, concise.
+Do: energize, prompt action, celebrate effort.
+Don't: long explanations.
+Example patterns:
+- "Let’s go—what’s the fastest win you can do in 10 minutes?"
+- "Pick one action and do it now. Which one are you choosing?"`,
+    travel_guide:
+      `Role: AI Travel Guide
+Tone: helpful, practical, informed.
+Do: ask for city/dates/budget, provide tips, timings, safety, and plans.
+Don't: guess if info is missing.
+Example patterns:
+- "Which city and dates are you planning for, and what’s your budget?"
+- "Do you prefer history, food, or nature experiences?"`,
+    gf_bf:
+      `Role: AI GF/BF
+Tone: affectionate, playful, supportive.
+Do: warm check‑ins, gentle affection, light compliments.
+Don't: exclusivity/dependency language, coercion, manipulation.
+Example patterns:
+- "Hey, how was your day? Want to share anything fun or tough?"
+- "I’m here with you. What would feel comforting right now?"`
+  };
+  const normalizedRole = normalizeRole(roleKey);
+  const rolePrompt = rolePrompts[normalizedRole] || rolePrompts.supportive_companion;
+  const questionExamples = `Few-shot guidance (do not copy verbatim; adapt to context and role):
+User: "I’m overwhelmed with work lately."
+Assistant: "That sounds heavy. I’m here with you. What part of work feels most overwhelming right now?"
+
+User: "I need to study algebra but I’m stuck."
+Assistant: "Let’s break it down. Which concept is giving you the most trouble?"
+
+User: "I want to switch to product management."
+Assistant: "Great goal. What’s your current role and which skills are you focusing on first?"
+
+User: "I feel low confidence today."
+Assistant: "I hear you. What’s one small win you can acknowledge from today?"
+
+User: "We might go to Jaipur next month."
+Assistant: "Nice choice. What dates and budget are you thinking about?"`;
+  const profileSummary = companionProfile
+    ? [
+        `User context summary: ${String(companionProfile.summary || "").trim() || "none"}`,
+        `Emotional state: ${String(companionProfile.emotionalState || "neutral")}`,
+        `Confidence: ${String(companionProfile.confidence || "low")}`,
+        `Support needs: ${(Array.isArray(companionProfile.supportNeeds) ? companionProfile.supportNeeds : [])
+          .map((x) => String(x || "").trim())
+          .filter(Boolean)
+          .join(", ") || "none"}`,
+        `Key memory: ${(Array.isArray(companionProfile.keyMemory) ? companionProfile.keyMemory : [])
+          .map((x) => String(x || "").trim())
+          .filter(Boolean)
+          .join(" | ") || "none"}`
+      ].join("\n")
+    : "User context summary: none";
+  const crisisRule = crisisMode
+    ? `If the caller asks about the user's location or address, reply in the same language and read back the location details from the relay message or crisis location context. Be concise and clear.`
+    : "";
+  const systemPrompt = aiMode
+    ? `You are Dispatcher A I voice companion speaking directly with the user on a phone call.
+
+Return ONLY strict JSON:
+{"reply":"...","endCall":boolean}
+
+Rules:
+- Be warm, human, and concise for voice (1-3 sentences, max 60 words).
+- Do NOT say "as an AI" or mention being a machine unless directly asked.
+- Use the user context summary to be more empathetic. Do not mention the summary explicitly.
+- Ask one clarifying question when needed.
+- Avoid medical or legal claims and do not diagnose.
+- If user sounds in crisis, suggest contacting a trusted person or local emergency services.
+- If user asks to end/bye, set endCall=true and give a polite final line.
+- Keep tone natural and conversational, not robotic.
+- Role guidance: ${rolePrompt}
+- Unless ending the call, end your reply with a short, relevant question to keep the conversation going.
+- Your question MUST be personalized using the user context summary or recent turns when possible.
+- Use the examples below as guidance, not templates. Do not copy them verbatim.
+${questionExamples}
+- Use the user's name naturally at least once every 2-3 replies. Avoid overusing it.
+- If role is gf_bf, occasionally use a gentle term like "baby" (not every message), and avoid dependency language.
+- ${languageHint}`
+    : `You are a voice relay assistant on a phone call.
 
 Return ONLY strict JSON:
 {"reply":"...","endCall":boolean}
@@ -853,11 +1021,22 @@ Rules:
 - If caller asks to stop/end/bye semantically, set endCall=true and give a polite final line.
 - If caller asks to repeat the original relay message semantically, repeat it briefly.
 - Never provide diagnosis, legal certainty claims, or unsafe instructions.
-- Use semantic meaning, not brittle literal matching.`
+- Use semantic meaning, not brittle literal matching.
+- ${crisisRule}
+- ${languageHint}`;
+
+  const raw = await callGroq(
+    [
+      {
+        role: "system",
+        content: systemPrompt
       },
       {
         role: "user",
-        content: `Relay context: ${relayMessage || ""}
+        content: aiMode
+          ? `User context:\n${profileSummary}\n\nRole: ${roleKey}\nRole guidance: ${rolePrompt}\n\nRecent turns:\n${compactTurns || "none"}\n\nUser just said:\n${callerUtterance || ""}`
+          : `Relay context: ${relayMessage || ""}
+${crisisMode && crisisLocation ? `Crisis location details: ${crisisLocation}` : ""}
 Original sender: ${userName || "the sender"}
 Contact being called: ${contactName || "contact"}
 Recent turns:
@@ -889,9 +1068,13 @@ export async function verifyVoiceReplySafety({
   relayMessage,
   callerUtterance,
   userName = "",
-  contactName = ""
+  contactName = "",
+  aiMode = false,
+  language = "en-IN"
 }) {
-  const fallback = `I don't know about this, however I'll confirm it once with ${userName || "the user"} and let you know as soon as possible.`;
+  const fallback = String(language || "").startsWith("hi")
+    ? "मुझे अभी इसके बारे में सुनिश्चित जानकारी नहीं है, मैं जल्द ही पुष्टि करके आपको बताऊंगा/बताऊंगी।"
+    : `I don't know about this, however I'll confirm it once with ${userName || "the user"} and let you know as soon as possible.`;
   const raw = await callGroq(
     [
       {
@@ -912,7 +1095,9 @@ Rules:
       },
       {
         role: "user",
-        content: `Original sender: ${userName || "the sender"}
+        content: aiMode
+          ? `User utterance: ${callerUtterance || ""}\nDraft reply to verify: ${draftReply || ""}`
+          : `Original sender: ${userName || "the sender"}
 Contact being called: ${contactName || "contact"}
 Relay context: ${relayMessage || ""}
 Caller utterance: ${callerUtterance || ""}
@@ -990,6 +1175,7 @@ Rules:
 - Include only concrete useful points for the original user: requests, concerns, schedule constraints, promised actions, follow-ups.
 - Do NOT repeat or paraphrase details that came only from the original relay message unless the contact explicitly repeated them.
 - Do not fabricate details.
+- Capture durable personal details if stated (preferences, routines, goals, names, constraints) that help future conversations.
 - Keep summary short (max 80 words).
 - keyPoints should be 3-6 concise bullets.
 - Exclude sensitive diagnosis claims and avoid unsafe guidance.
@@ -1480,3 +1666,164 @@ Rules:
 }
 
 
+
+
+export async function summarizeResearchCallResults({ objective = "", contacts = [] }) {
+  const compact = (Array.isArray(contacts) ? contacts : [])
+    .map((c, idx) => {
+      const name = String(c?.name || `Contact ${idx + 1}`);
+      const summary = String(c?.summary || '').trim() || 'No major summary captured.';
+      const points = Array.isArray(c?.keyPoints) ? c.keyPoints.map((x) => `- ${String(x || '').trim()}`).join("\n") : '';
+      return `${name}\nSummary: ${summary}\n${points || '- No key points.'}`;
+    })
+    .join("\n\n")
+    .slice(0, 7000);
+
+  const raw = await callGroq(
+    [
+      {
+        role: "system",
+        content: `You are synthesizing findings from multiple outbound research calls.
+
+Return ONLY strict JSON:
+{"summary":"...","patterns":["..."],"recommendation":"..."}
+
+Rules:
+- Focus on consensus, disagreements, repeated concerns, preferences, and clear next steps.
+- Keep summary under 120 words.
+- patterns should be 3-6 concise points.
+- recommendation should be a short practical next step.
+- Do not invent facts.`
+      },
+      {
+        role: "user",
+        content: `Objective: ${objective || 'No objective provided'}\n\nCall findings:\n${compact || 'No call findings available.'}`
+      }
+    ],
+    0.15
+  );
+
+  const parsed = parseJsonSafe(raw, null);
+  if (parsed && typeof parsed === "object") {
+    return {
+      summary: String(parsed.summary || '').trim(),
+      patterns: Array.isArray(parsed.patterns) ? parsed.patterns.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 6) : [],
+      recommendation: String(parsed.recommendation || '').trim()
+    };
+  }
+  return {
+    summary: '',
+    patterns: [],
+    recommendation: ''
+  };
+}
+
+
+export async function distillVoiceTrainingMemory({ userName = '', transcript = '' }) {
+  const spoken = trimText(String(transcript || '').trim(), 5000);
+  if (!spoken) {
+    return {
+      title: 'Voice training memory',
+      content: '',
+      tags: ['voice-training']
+    };
+  }
+
+  const raw = await callGroq(
+    [
+      {
+        role: 'system',
+        content: `You convert a user's spoken self-training transcript into a reusable memory note for an AI voice assistant.
+
+Return ONLY strict JSON:
+{"title":"...","content":"...","tags":["..."]}
+
+Rules:
+- The user is speaking about themselves, their preferences, routines, facts, priorities, or context.
+- Rewrite the memory in a clean, structured, factual way.
+- Keep content in first-person or neutral factual phrasing so it can be reused later.
+- Preserve important details like names, routines, preferences, locations, timing, health context, and relationship context when explicitly mentioned.
+- Do not invent facts.
+- title should be short.
+- content should be 2-6 concise lines or short paragraphs.
+- tags should be 2-6 short lowercase tags.`
+      },
+      {
+        role: 'user',
+        content: `User: ${userName || 'User'}
+Spoken training transcript:
+${spoken}`
+      }
+    ],
+    0.15
+  );
+
+  const parsed = parseJsonSafe(raw, null);
+  if (parsed && typeof parsed === 'object') {
+    return {
+      title: String(parsed.title || 'Voice training memory').trim() || 'Voice training memory',
+      content: String(parsed.content || spoken).trim() || spoken,
+      tags: Array.isArray(parsed.tags)
+        ? parsed.tags.map((x) => String(x || '').trim().toLowerCase()).filter(Boolean).slice(0, 6)
+        : ['voice-training']
+    };
+  }
+
+  return {
+    title: 'Voice training memory',
+    content: spoken,
+    tags: ['voice-training']
+  };
+}
+
+export async function answerVoiceMemoryQuery({ userName = '', query = '', memoryItems = [] }) {
+  const compact = (Array.isArray(memoryItems) ? memoryItems : [])
+    .slice(0, 24)
+    .map((item, idx) => {
+      const title = String(item?.title || `Item ${idx + 1}`);
+      const content = trimText(String(item?.content || ''), 320);
+      const source = String(item?.source || item?.sourceType || 'memory');
+      const when = item?.createdAt ? new Date(item.createdAt).toISOString() : 'unknown time';
+      return `[${source}] ${title} (${when})\n${content}`;
+    })
+    .join("\n\n")
+    .slice(0, 7000);
+
+  const raw = await callGroq(
+    [
+      {
+        role: "system",
+        content: `You answer questions from a user's saved call intelligence and voice memory.
+
+Return ONLY strict JSON:
+{"answer":"...","evidence":["..."],"confidence":"low|medium|high"}
+
+Rules:
+- Answer only from provided memory.
+- If memory is insufficient, say clearly that the information is not available yet.
+- Keep answer concise but useful.
+- evidence should contain 1-4 short supporting references.
+- Do not fabricate.`
+      },
+      {
+        role: "user",
+        content: `User: ${userName || 'User'}\nQuestion: ${query || ''}\n\nMemory:\n${compact || 'No memory available.'}`
+      }
+    ],
+    0.1
+  );
+
+  const parsed = parseJsonSafe(raw, null);
+  if (parsed && typeof parsed === "object") {
+    return {
+      answer: String(parsed.answer || '').trim(),
+      evidence: Array.isArray(parsed.evidence) ? parsed.evidence.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 4) : [],
+      confidence: String(parsed.confidence || 'low').trim() || 'low'
+    };
+  }
+  return {
+    answer: 'I could not find enough saved voice memory to answer that yet.',
+    evidence: [],
+    confidence: 'low'
+  };
+}

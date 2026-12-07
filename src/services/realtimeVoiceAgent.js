@@ -2,6 +2,7 @@ import { WebSocket } from "ws";
 import { env } from "../config/env.js";
 import { generateVoiceCallConversationTurn, verifyVoiceReplySafety } from "./llm.js";
 import { terminateTwilioCall } from "./voiceCallService.js";
+import { getVoiceCompanionProfile } from "./voiceCompanionMemoryService.js";
 
 export function isRealtimeVoiceAgentEnabled() {
   return Boolean(
@@ -27,10 +28,21 @@ export class RealtimeVoiceAgentSession {
     this.turnCount = 0;
     this.closed = false;
     this.processingTranscript = false;
+    this.aiMode = Boolean(relayCall?.aiMode);
+    this.language = String(relayCall?.language || "en-IN");
+    this.companionProfile = null;
+    this.role = String(relayCall?.aiRole || "supportive_companion");
   }
 
   async start() {
     console.log(`[VOICE-RT] session start relayCallId=${this.relayCall?._id || "unknown"} streamSid=${this.streamSid || "pending"}`);
+    if (this.aiMode) {
+      try {
+        this.companionProfile = await getVoiceCompanionProfile(this.relayCall?.userId, this.role);
+      } catch (err) {
+        console.warn("[VOICE-RT] failed to load companion profile", err?.message || err);
+      }
+    }
     this.deepgramWs = new WebSocket(env.voiceAI.deepgramWsUrl, {
       headers: {
         Authorization: `Token ${env.voiceAI.deepgramApiKey}`
@@ -39,7 +51,17 @@ export class RealtimeVoiceAgentSession {
 
     this.deepgramWs.on("open", async () => {
       console.log(`[VOICE-RT] deepgram connected relayCallId=${this.relayCall?._id || "unknown"}`);
-      const greeting = `Hello. This is an automated call relay from Dispatcher A I. ${this.relayCall.message} You can speak now.`;
+      const isHindi = this.language.startsWith("hi");
+      const hiCompanionGreeting = "नमस्ते, आप Dispatcher A I वॉइस कम्पैनियन से जुड़े हैं। आप हिंदी या English में बात कर सकते हैं। कृपया बोलना शुरू करें।";
+      const hiRelayGreeting = "नमस्ते। यह Dispatcher A I की स्वचालित वॉइस कॉल है।";
+      const hiSpeakNow = "आप अब बोल सकते हैं।";
+      const greeting = this.aiMode
+        ? (isHindi
+            ? hiCompanionGreeting
+            : "Hello, you are connected to the Dispatcher A I voice companion. You can speak in English or Hindi. Please start speaking.")
+        : (isHindi
+            ? `${hiRelayGreeting} ${String(this.relayCall.message || "").replace(/Note:\s*This is an auto-generated[^.]*\.\s*/gi, "").replace(/यह\s*Wellness Bot[^.]*\.\s*/gi, "").trim()} ${hiSpeakNow}`.trim()
+            : `Hello. This is an automated call relay from Dispatcher A I. ${String(this.relayCall.message || "").replace(/Note:\s*This is an auto-generated[^.]*\.\s*/gi, "").replace(/यह\s*Wellness Bot[^.]*\.\s*/gi, "").trim()} You can speak now.`.trim());
       await this.speak(greeting);
     });
 
@@ -86,7 +108,13 @@ export class RealtimeVoiceAgentSession {
         callerUtterance: transcript,
         recentTurns: this.turns,
         userName: this.userName,
-        contactName: this.contactName
+        contactName: this.contactName,
+        aiMode: this.aiMode,
+        language: this.language,
+        companionProfile: this.companionProfile,
+        crisisMode: !this.aiMode,
+        crisisLocation: this.relayCall.message,
+        role: this.role
       });
       const draftReply = String(decision?.reply || "").trim() || "I heard you. Please continue if needed.";
       const verified = await verifyVoiceReplySafety({
@@ -94,7 +122,9 @@ export class RealtimeVoiceAgentSession {
         relayMessage: this.relayCall.message,
         callerUtterance: transcript,
         userName: this.userName,
-        contactName: this.contactName
+        contactName: this.contactName,
+        aiMode: this.aiMode,
+        language: this.language
       });
       const reply = String(verified?.safeReply || draftReply).trim() || "I heard you. Please continue if needed.";
       const endCall = Boolean(decision?.endCall);
@@ -130,7 +160,7 @@ export class RealtimeVoiceAgentSession {
 
   async speak(text) {
     if (this.closed || !this.twilioWs || this.twilioWs.readyState !== 1) return;
-    const audioUlaw = await synthesizeUlawAudio(text);
+    const audioUlaw = await synthesizeUlawAudio(text, this.role);
     if (!audioUlaw) {
       console.log(`[VOICE-RT] tts empty relayCallId=${this.relayCall?._id || "unknown"}`);
       return;
@@ -158,13 +188,46 @@ export class RealtimeVoiceAgentSession {
   }
 }
 
-async function synthesizeUlawAudio(text) {
+function roleVoiceSettings(role = "supportive_companion") {
+  const key = String(role || "supportive_companion").trim().toLowerCase();
+  const defaults = { stability: 0.5, similarity_boost: 0.75, style: 0.2, speaker_boost: true };
+  const map = {
+    supportive_companion: { stability: 0.55, similarity_boost: 0.8, style: 0.2, speaker_boost: true },
+    education_tutor: { stability: 0.5, similarity_boost: 0.78, style: 0.3, speaker_boost: true },
+    career_coach: { stability: 0.4, similarity_boost: 0.8, style: 0.25, speaker_boost: true },
+    confidence_builder: { stability: 0.3, similarity_boost: 0.8, style: 0.55, speaker_boost: true },
+    neutral_assistant: { stability: 0.6, similarity_boost: 0.7, style: 0.1, speaker_boost: false },
+    decision_clarifier: { stability: 0.5, similarity_boost: 0.75, style: 0.2, speaker_boost: true },
+    accountability_partner: { stability: 0.35, similarity_boost: 0.78, style: 0.4, speaker_boost: true },
+    conflict_coach: { stability: 0.55, similarity_boost: 0.72, style: 0.15, speaker_boost: true },
+    mindful_guide: { stability: 0.7, similarity_boost: 0.65, style: 0.05, speaker_boost: false },
+    motivational_spark: { stability: 0.25, similarity_boost: 0.8, style: 0.65, speaker_boost: true },
+    travel_guide: { stability: 0.45, similarity_boost: 0.78, style: 0.3, speaker_boost: true },
+    gf_bf: { stability: 0.4, similarity_boost: 0.9, style: 0.45, speaker_boost: true }
+  };
+  return { ...defaults, ...(map[key] || {}) };
+}
+
+function roleVoiceId(role = "supportive_companion") {
+  const normalized = String(role || "supportive_companion").trim().toLowerCase() === "study_buddy"
+    ? "education_tutor"
+    : String(role || "supportive_companion").trim().toLowerCase();
+  const key = normalized.toUpperCase();
+  const envKey = `ELEVENLABS_VOICE_ID_${key}`;
+  const override = process.env[envKey];
+  if (override && String(override).trim()) return String(override).trim();
+  return env.voiceAI.elevenLabsVoiceId;
+}
+
+async function synthesizeUlawAudio(text, role = "supportive_companion") {
   const input = String(text || "").trim();
   if (!input) return null;
-  const voiceId = env.voiceAI.elevenLabsVoiceId;
+  const voiceId = roleVoiceId(role);
+  console.log(`[VOICE-RT] role=${String(role)} voiceId=${voiceId}`);
   const endpoint = `${env.voiceAI.elevenLabsBaseUrl}/text-to-speech/${encodeURIComponent(
     voiceId
   )}?output_format=ulaw_8000`;
+  const settings = roleVoiceSettings(role);
 
   const res = await fetch(endpoint, {
     method: "POST",
@@ -176,10 +239,7 @@ async function synthesizeUlawAudio(text) {
     body: JSON.stringify({
       text: input,
       model_id: env.voiceAI.elevenLabsModelId,
-      voice_settings: {
-        stability: 0.5,
-        similarity_boost: 0.75
-      }
+      voice_settings: settings
     })
   });
   if (!res.ok) {

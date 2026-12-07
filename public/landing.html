@@ -1,46 +1,1446 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dispatcher.AI</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Manrope:wght@400;500;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="/ui.css" />
-  </head>
-  <body class="landing-page">
-    <main class="landing-hero">
-      <section class="landing-left">
-        <video class="landing-video" autoplay muted loop playsinline preload="auto">
-          <source src="/assets/landing.mp4" type="video/mp4" />
-        </video>
-        <div class="landing-overlay"></div>
-      </section>
-      <section class="landing-right">
-        <div class="landing-feature-tab">
-          <div class="landing-tab-brand">
-            <h1>Dispatcher.AI</h1>
-            <p>OMNI-CHANNEL RESPONSE RELAY</p>
-          </div>
-          <ul>
-            <li>AI Voice Calling Assistant + real-time call relay</li>
-            <li>Automated crisis detection and outreach</li>
-            <li>Omni-channel dispatch: Email, Telegram, Discord, Meet</li>
-            <li>Companion memory + mood insights dashboard</li>
-            <li>Escalation workflows with listener intelligence</li>
-          </ul>
-          <button id="enterAppBtn" class="landing-cta" type="button">Open Login / Signup</button>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NitiVox.AI — Autonomous Voice Intelligence Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--bg2:#111111;--bg3:#181818;--card:#141414;--border:rgba(220,38,38,0.2);--border2:rgba(255,255,255,0.07);--red:#E53E3E;--red2:#C53030;--orange:#E8401C;--text:#FFFFFF;--text2:#CCCCCC;--muted:#777777;--muted2:#555555;--green:#22C55E;--mono:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden}
+.circuit-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0.06}
+.circuit-bg svg{width:100%;height:100%}
+.orb{position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(120px)}
+.orb1{width:500px;height:500px;background:rgba(229,62,62,0.1);top:-150px;right:-100px}
+.orb2{width:300px;height:300px;background:rgba(229,62,62,0.07);bottom:20%;left:-80px}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(10,10,10,0.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 40px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;letter-spacing:0.05em;color:var(--red)}
+.nav-logo span{color:#888;font-weight:400}
+.nav-links{display:flex;gap:6px}
+.nl{background:transparent;color:#999;border:1px solid var(--border2);padding:7px 14px;border-radius:6px;font-size:12px;cursor:pointer;transition:all .2s}
+.nl:hover{border-color:var(--red);color:var(--red)}
+.nbtn{background:var(--red);color:#fff;border:none;padding:9px 22px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.nbtn:hover{background:var(--red2);transform:translateY(-1px)}
+section{position:relative;z-index:2}
+.sec-wrap{max-width:1200px;margin:0 auto;padding:90px 40px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:'';display:block;width:18px;height:1px;background:var(--red)}
+.sec-h{font-family:'Rajdhani',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1.1;margin-bottom:14px}
+.sec-h .r{color:var(--red)}
+.sec-p{font-size:14.5px;color:var(--muted);line-height:1.75;max-width:560px;margin-bottom:52px;font-weight:300}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start}
+@media(max-width:860px){.two-col{grid-template-columns:1fr}.nav-links{display:none}nav{padding:14px 20px}}
+.card{background:var(--card);border:1px solid var(--border2);border-radius:12px;padding:22px;transition:all .3s}
+.card:hover{border-color:rgba(229,62,62,.3);box-shadow:0 0 30px rgba(229,62,62,.06);transform:translateY(-2px)}
+.card-tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--red);text-transform:uppercase;margin-bottom:8px}
+.card-h{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;margin-bottom:6px}
+.card-b{font-size:13px;color:var(--muted);line-height:1.65;font-weight:300}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
+@keyframes wv{0%,100%{height:5px;opacity:.3}50%{height:32px;opacity:1}}
+@keyframes nodeGlow{0%,100%{box-shadow:0 0 24px rgba(229,62,62,.25)}50%{box-shadow:0 0 50px rgba(229,62,62,.55)}}
+@keyframes ringPulse{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.6);opacity:0}}
+@keyframes lineSweep{to{left:150%}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes td{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+
+/* HERO */
+#hero{min-height:100vh;display:grid;grid-template-columns:1fr 440px;align-items:center;gap:60px;padding:120px 60px 60px;max-width:1300px;margin:0 auto}
+@media(max-width:860px){#hero{grid-template-columns:1fr;padding:100px 24px 60px}}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(229,62,62,.1);border:1px solid rgba(229,62,62,.3);border-radius:4px;padding:5px 12px;font-family:var(--mono);font-size:11px;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:24px;animation:fadeUp .6s ease both}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 2s ease infinite}
+.hero-title{font-family:'Rajdhani',sans-serif;font-size:clamp(52px,7vw,84px);font-weight:700;line-height:.95;letter-spacing:.02em;margin-bottom:6px;animation:fadeUp .6s ease .1s both}
+.hero-title .r{color:var(--red)}
+.hero-sub-label{font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:500;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:20px;animation:fadeUp .6s ease .15s both}
+.hero-desc{font-size:15px;color:var(--text2);line-height:1.75;max-width:480px;margin-bottom:32px;font-weight:300;animation:fadeUp .6s ease .2s both}
+.waveform{display:flex;align-items:center;gap:3px;height:38px;margin-bottom:32px;animation:fadeUp .6s ease .25s both}
+.wb{width:3px;border-radius:2px;background:var(--red);opacity:.7;animation:wv 1.2s ease infinite}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;animation:fadeUp .6s ease .3s both}
+.btn-r{background:var(--red);color:#fff;border:none;padding:13px 30px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;box-shadow:0 0 24px rgba(229,62,62,.28);letter-spacing:.02em}
+.btn-r:hover{background:var(--red2);transform:translateY(-2px);box-shadow:0 0 40px rgba(229,62,62,.45)}
+.btn-o{background:transparent;color:var(--text2);border:1px solid var(--border);padding:13px 30px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-o:hover{border-color:var(--red);color:var(--red)}
+.hero-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 0 60px rgba(229,62,62,.08),inset 0 1px 0 rgba(255,255,255,.05);animation:fadeUp .6s ease .2s both}
+.hero-card-title{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--red);margin-bottom:4px}
+.hero-card-mono{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:18px}
+.hero-list{list-style:none;display:flex;flex-direction:column;gap:11px;margin-bottom:22px}
+.hero-list li{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--text2);line-height:1.5}
+.hero-list li::before{content:'●';color:var(--red);font-size:7px;margin-top:5px;flex-shrink:0}
+.btn-hero{width:100%;background:linear-gradient(90deg,var(--red),var(--orange));color:#fff;border:none;padding:14px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.04em;transition:all .2s;box-shadow:0 4px 24px rgba(229,62,62,.35)}
+.btn-hero:hover{opacity:.9;transform:translateY(-1px)}
+
+/* STATS */
+#stats{border-top:1px solid var(--border2);border-bottom:1px solid var(--border2);padding:26px 60px;display:flex;justify-content:center;gap:70px;flex-wrap:wrap;background:var(--bg2);position:relative;z-index:2}
+.stat-num{font-family:'Rajdhani',sans-serif;font-size:34px;font-weight:700;color:var(--red);line-height:1}
+.stat-lbl{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+
+/* RESEARCH */
+#research{background:var(--bg)}
+.call-orch{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;position:relative;overflow:hidden}
+.call-orch::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.orch-title{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.orch-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.center-node{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--red2),var(--red));display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 20px;box-shadow:0 0 36px rgba(229,62,62,.4);animation:nodeGlow 2.5s ease infinite;position:relative}
+.center-node::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(229,62,62,.3);animation:ringPulse 2.5s ease infinite}
+.contacts-ring{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.cnode{background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:9px 12px;display:flex;align-items:center;gap:9px;opacity:.4;transition:all .4s;position:relative;overflow:hidden}
+.cnode.calling{opacity:1;border-color:rgba(229,62,62,.5);box-shadow:0 0 16px rgba(229,62,62,.1)}
+.cnode.done{opacity:1;border-color:rgba(34,197,94,.35)}
+.cnode::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(229,62,62,.07),transparent);transition:left .6s}
+.cnode.calling::before{left:100%}
+.cav{width:30px;height:30px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.cname{font-size:11.5px;font-weight:600}
+.cstatus{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.cstatus.active{color:var(--red)}
+.cstatus.done{color:var(--green)}
+.prog-wrap{background:var(--bg3);border-radius:7px;padding:12px;font-family:var(--mono);font-size:10px}
+.prog-bar-bg{background:rgba(255,255,255,.05);border-radius:3px;height:4px;margin:8px 0 5px;overflow:hidden}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--red2),var(--red));border-radius:3px;width:0%;transition:width .5s ease}
+.prog-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+.pattern-viz{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-top:16px}
+.pv-title{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+.prow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.plabel{font-size:11px;color:var(--text2);width:125px;flex-shrink:0}
+.pbar-bg{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.pbar{height:100%;border-radius:3px;width:0%;transition:width 1.2s ease}
+.pcnt{font-family:var(--mono);font-size:10px;color:var(--muted);width:28px;text-align:right}
+.report-chat{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.chat-hdr{background:rgba(229,62,62,.08);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.chat-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--red2),var(--red));display:flex;align-items:center;justify-content:center;font-size:13px}
+.chat-nm{font-size:13px;font-weight:600}
+.chat-on{font-size:10px;color:var(--green)}
+.chat-body{padding:14px;display:flex;flex-direction:column;gap:9px}
+.cmsg{max-width:86%;padding:9px 13px;border-radius:11px;font-size:12px;line-height:1.6;opacity:0;transform:translateX(-10px);transition:opacity .4s,transform .4s}
+.cmsg.vis{opacity:1;transform:translateX(0)}
+.cmsg.user{background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;align-self:flex-end;border-radius:11px 11px 2px 11px;transform:translateX(10px)}
+.cmsg.bot{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);align-self:flex-start;border-radius:11px 11px 11px 2px}
+.ctag{font-family:var(--mono);font-size:9px;color:var(--red);display:block;margin-bottom:3px}
+.cins{font-family:var(--mono);font-size:10px;color:var(--green)}
+.typing{display:flex;gap:4px;align-items:center;padding:9px 13px;background:var(--bg3);border:1px solid var(--border2);border-radius:11px 11px 11px 2px;width:fit-content;opacity:0;transition:opacity .3s;align-self:flex-start}
+.typing.vis{opacity:1}
+.td{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:td 1.2s ease infinite}
+.td:nth-child(2){animation-delay:.15s}.td:nth-child(3){animation-delay:.3s}
+.rsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px}
+.rstep{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:16px;text-align:center;position:relative}
+.rstep::after{content:'→';position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--red);font-size:14px;z-index:1}
+.rstep:last-child::after{display:none}
+.rst-icon{font-size:22px;margin-bottom:6px}
+.rst-num{width:28px;height:28px;border-radius:50%;background:rgba(229,62,62,.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--red);margin:0 auto 8px}
+.rst-lbl{font-size:11.5px;font-weight:600;margin-bottom:3px}
+.rst-sub{font-size:10px;color:var(--muted)}
+
+/* BODY DOUBLE */
+#bodydouble{background:var(--bg2)}
+.voice-demo{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:22px}
+.vhdr{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border2)}
+.vicon{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--red2),var(--red));display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 0 18px rgba(229,62,62,.28)}
+.vname{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700}
+.vsub{font-size:11px;color:var(--muted)}
+.vstatus{margin-left:auto;display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--green)}
+.gdot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s ease infinite}
+.call-sim{background:var(--bg2);border-radius:9px;padding:14px;margin-bottom:14px}
+.csim-title{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.vwave{display:flex;align-items:center;gap:2px;height:26px;margin-bottom:10px}
+.vwb{width:3px;border-radius:2px;background:var(--red);opacity:.5;animation:wv 1.4s ease infinite}
+.call-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;opacity:0;transition:opacity .4s}
+.call-row.vis{opacity:1}
+.cspk{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:3px;flex-shrink:0;margin-top:2px}
+.cspk.caller{background:rgba(255,255,255,.06);color:var(--muted)}
+.cspk.ai{background:rgba(229,62,62,.14);color:var(--red)}
+.ctxt{font-size:12px;color:var(--text2);line-height:1.55}
+.mem-tags{display:flex;flex-wrap:wrap;gap:5px}
+.mtag{background:rgba(229,62,62,.07);border:1px solid rgba(229,62,62,.2);border-radius:3px;padding:3px 9px;font-family:var(--mono);font-size:10px;color:var(--red)}
+
+/* BD TABS */
+.bd-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.bdtab{background:var(--bg3);border:1px solid var(--border2);color:var(--muted);padding:8px 16px;border-radius:7px;font-size:12.5px;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.bdtab:hover{border-color:rgba(229,62,62,.3);color:var(--text2)}
+.bdtab.active{background:rgba(229,62,62,.12);border-color:rgba(229,62,62,.4);color:var(--red);font-weight:600}
+.bd-scenario{animation:fadeUp .3s ease both}
+/* TRAIN BY TALKING */
+.train-demo{background:var(--bg);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.train-header{background:rgba(229,62,62,.07);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.train-rec{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--red)}
+.rec-dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1s ease infinite}
+.train-transcript{padding:16px;display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto}
+.train-transcript::-webkit-scrollbar{width:3px}
+.train-transcript::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+.train-line{opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
+.train-line.vis{opacity:1;transform:translateY(0)}
+.tl-speaker{font-family:var(--mono);font-size:9px;color:var(--red);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.tl-text{font-size:12.5px;color:var(--text2);line-height:1.6;background:rgba(229,62,62,.04);border:1px solid rgba(229,62,62,.1);border-radius:8px;padding:9px 12px}
+.train-extract{background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.15);border-radius:8px;padding:9px 12px;display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateX(-6px);transition:opacity .4s,transform .4s}
+.train-extract.vis{opacity:1;transform:translateX(0)}
+.te-icon{color:#4ADE80;font-size:14px;flex-shrink:0;margin-top:1px}
+.te-items{display:flex;flex-wrap:wrap;gap:5px}
+.te-item{font-family:var(--mono);font-size:10px;color:#4ADE80;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.15);border-radius:3px;padding:2px 8px}
+.train-footer{background:rgba(34,197,94,.05);border-top:1px solid rgba(34,197,94,.15);padding:10px 16px}
+/* MEMORY MAP */
+.mem-section{background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:14px}
+.mem-sec-title{font-size:12px;font-weight:600;margin-bottom:10px;color:var(--text2)}
+.mem-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mem-cell{background:var(--bg2);border-radius:6px;padding:7px 10px}
+.mc-key{font-family:var(--mono);font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.mc-val{font-size:12px;font-weight:600;color:var(--text)}
+.contact-rule{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;background:var(--bg2);border-radius:7px}
+.cr-name{font-family:var(--mono);font-size:10px;color:var(--red);width:65px;flex-shrink:0;padding-top:1px}
+.cr-rule{font-size:11.5px;color:var(--muted)}
+/* RESEARCH CALL TIMELINE */
+.rc-timeline{display:flex;flex-direction:column;gap:0}
+.rc-ev{display:flex;gap:12px;opacity:0;transition:opacity .5s,transform .5s;transform:translateY(8px)}
+.rc-ev.vis{opacity:1;transform:translateY(0)}
+.rc-dot-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.rc-dot{width:10px;height:10px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.rc-ln{width:1px;flex:1;background:var(--border2);margin:3px 0;min-height:20px}
+.rc-content{flex:1;padding-bottom:16px}
+.rc-time{font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:3px}
+.rc-label{font-size:12.5px;font-weight:600;margin-bottom:4px}
+.rc-detail{font-size:11.5px;color:var(--muted);line-height:1.55}
+/* RESEARCH REPORT MESSAGES */
+.rc-report-msg{background:var(--bg3);border:1px solid var(--border2);border-radius:11px;padding:12px 14px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+.rc-report-msg.vis{opacity:1;transform:translateY(0)}
+/* GHOST MODE */
+#ghostmode{background:var(--bg)}
+.bridge-diag{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px}
+.bdiag-title{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+.bnodes{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bnode{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1}
+.bcirc{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;border:2px solid var(--border2);background:var(--bg3)}
+.bcirc.active{border-color:var(--red);box-shadow:0 0 18px rgba(229,62,62,.22);animation:nodeGlow 2s ease infinite}
+.bcirc.muted{border-color:rgba(255,255,255,.08);opacity:.55}
+.blbl{font-size:10px;text-align:center;color:var(--muted)}
+.bsub{font-family:var(--mono);font-size:9px;color:var(--red)}
+.bline-wrap{flex:.5;padding-bottom:22px}
+.bline{width:100%;height:2px;background:linear-gradient(90deg,var(--red),rgba(229,62,62,.3));position:relative;overflow:hidden}
+.bline::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:lineSweep 2s ease infinite}
+.bline.m{background:rgba(255,255,255,.07)}
+.bline.m::after{display:none}
+.sug-feed{background:var(--bg3);border-radius:9px;padding:12px}
+.sf-title{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.sug{display:flex;align-items:flex-start;gap:7px;padding:8px;border-radius:6px;margin-bottom:6px;background:rgba(229,62,62,.04);border:1px solid rgba(229,62,62,.1);opacity:0;transform:translateX(-8px);transition:opacity .4s,transform .4s}
+.sug.vis{opacity:1;transform:translateX(0)}
+.sug-icon{font-size:14px;flex-shrink:0}
+.sug-txt{font-size:11.5px;color:var(--text2);line-height:1.5}
+.sug-act{font-family:var(--mono);font-size:9px;color:var(--red);background:rgba(229,62,62,.1);border:1px solid rgba(229,62,62,.18);border-radius:3px;padding:2px 7px;margin-top:5px;display:inline-block;cursor:pointer}
+
+/* INTEL */
+#intel{background:var(--bg2)}
+.terminal{background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-family:var(--mono);font-size:12px}
+.tbar{background:var(--bg2);padding:9px 14px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:5px}
+.td2{width:10px;height:10px;border-radius:50%}
+.tbar-title{font-size:10px;color:var(--muted);margin-left:7px;letter-spacing:.05em}
+.term-body{padding:18px;min-height:240px}
+.tline{display:flex;gap:9px;margin-bottom:9px;line-height:1.6;opacity:0;transition:opacity .3s}
+.tline.vis{opacity:1}
+.prompt{color:var(--red);flex-shrink:0}
+.cmd{color:var(--text2)}
+.res{color:#4ADE80}
+.inf{color:#60A5FA}
+.wrn{color:#FBBF24}
+.cur{display:inline-block;width:7px;height:13px;background:var(--red);animation:blink 1s step-end infinite;vertical-align:text-bottom;margin-left:2px}
+.intel-sources{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.src-card{background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:12px;display:flex;align-items:center;gap:9px;transition:border-color .2s}
+.src-card:hover{border-color:rgba(229,62,62,.28)}
+.src-icon{font-size:18px}
+.src-name{font-size:11.5px;font-weight:600}
+.src-cnt{font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+/* TELEGRAM */
+#telegram{background:var(--bg)}
+.tg-phone{background:var(--bg2);border:2px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5);max-width:320px;margin:0 auto}
+.tg-sb{background:var(--bg3);padding:9px 16px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--muted)}
+.tg-hdr{background:rgba(229,62,62,.08);border-bottom:1px solid var(--border);padding:11px 14px;display:flex;align-items:center;gap:9px}
+.tg-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--red2),var(--red));display:flex;align-items:center;justify-content:center;font-size:15px}
+.tg-nm{font-size:12.5px;font-weight:600}
+.tg-on{font-size:10px;color:var(--green)}
+.tg-msgs{padding:12px;display:flex;flex-direction:column;gap:7px;min-height:300px}
+.tgm{max-width:88%;padding:8px 12px;border-radius:11px;font-size:11.5px;line-height:1.55;opacity:0;transition:opacity .4s,transform .4s}
+.tgm.vis{opacity:1;transform:translateX(0) !important}
+.tgm.user{background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;align-self:flex-end;border-radius:11px 11px 2px 11px;transform:translateX(10px)}
+.tgm.bot{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);align-self:flex-start;border-radius:11px 11px 11px 2px;transform:translateX(-10px)}
+.tgm .ts{font-size:9px;color:rgba(255,255,255,.3);text-align:right;margin-top:3px}
+.tgm.bot .ts{color:var(--muted2)}
+.cmd-list{display:flex;flex-direction:column;gap:9px}
+.cmd-item{background:var(--card);border:1px solid var(--border2);border-radius:9px;padding:12px 14px;display:flex;align-items:flex-start;gap:10px;transition:border-color .2s}
+.cmd-item:hover{border-color:rgba(229,62,62,.28)}
+.cmd-icon{font-size:17px;flex-shrink:0;margin-top:1px}
+.cmd-txt{font-family:var(--mono);font-size:11px;color:var(--red);margin-bottom:3px}
+.cmd-desc{font-size:11.5px;color:var(--muted)}
+
+/* DISPATCH */
+#dispatcher{background:var(--bg2)}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ch-card{background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:14px;text-align:center;transition:all .3s;position:relative;overflow:hidden}
+.ch-card.active{border-color:rgba(229,62,62,.4);box-shadow:0 0 18px rgba(229,62,62,.08)}
+.ch-card.active::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red2),var(--red))}
+.ch-icon{font-size:26px;margin-bottom:7px}
+.ch-name{font-size:12.5px;font-weight:600;margin-bottom:3px}
+.ch-st{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.ch-st.sent{color:var(--green)}.ch-st.sending{color:var(--red);animation:pulse 1s ease infinite}
+.disp-timeline{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px;margin-top:16px}
+.dt-title{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+.dt-ev{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start;opacity:0;transition:opacity .4s}
+.dt-ev.vis{opacity:1}
+.dt-dc{display:flex;flex-direction:column;align-items:center}
+.dt-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.dt-dot.r{background:var(--red);box-shadow:0 0 7px rgba(229,62,62,.45)}
+.dt-dot.g{background:var(--green)}
+.dt-dot.gr{background:var(--muted2)}
+.dt-ln{width:1px;flex:1;background:var(--border2);margin:2px 0;min-height:14px}
+.dt-lbl{font-size:12px;font-weight:500;margin-bottom:2px}
+.dt-time{font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+/* AMBIENT INTELLIGENCE */
+#ambient{background:var(--bg)}
+.noise-monitor{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;position:relative;overflow:hidden}
+.noise-monitor::before{content:'';position:absolute;top:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.nm-title{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.12em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.nm-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.waveform-live{display:flex;align-items:center;gap:3px;height:36px;margin-bottom:16px}
+.wlb{width:3px;border-radius:2px;background:var(--red);transition:height .15s ease,opacity .15s ease}
+.noise-events{display:flex;flex-direction:column;gap:8px}
+.noise-ev{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:9px;background:var(--bg3);border:1px solid var(--border2);opacity:0;transform:translateX(-8px);transition:opacity .4s,transform .4s}
+.noise-ev.vis{opacity:1;transform:translateX(0)}
+.noise-ev.alert{border-color:rgba(229,62,62,.4);background:rgba(229,62,62,.05)}
+.noise-ev.warn{border-color:rgba(234,179,8,.3);background:rgba(234,179,8,.04)}
+.noise-ev.info{border-color:rgba(34,197,94,.25);background:rgba(34,197,94,.04)}
+.nev-icon{font-size:18px;flex-shrink:0}
+.nev-label{font-size:12.5px;font-weight:600;margin-bottom:2px}
+.nev-detail{font-size:11px;color:var(--muted)}
+.nev-time{font-family:var(--mono);font-size:9px;color:var(--muted2);margin-left:auto;flex-shrink:0}
+.perm-toggle{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pt-label{font-size:12.5px;font-weight:600}
+.pt-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.toggle-pill{width:40px;height:22px;border-radius:11px;background:var(--red);position:relative;flex-shrink:0;cursor:pointer;transition:background .2s}
+.toggle-pill::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;right:3px;transition:right .2s}
+.toggle-pill.off{background:var(--bg3)}
+.toggle-pill.off::after{right:auto;left:3px}
+/* CALL MONITORING */
+#callmonitor{background:var(--bg2)}
+.monitor-flow{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:24px}
+.mf-title{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px}
+.mf-stage{display:flex;gap:12px;margin-bottom:14px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+.mf-stage.vis{opacity:1;transform:translateY(0)}
+.mf-dot-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.mf-dot{width:10px;height:10px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.mf-ln{width:1px;flex:1;background:var(--border2);margin:3px 0;min-height:16px}
+.mf-content{flex:1;padding-bottom:10px}
+.mf-label{font-size:12.5px;font-weight:600;margin-bottom:3px}
+.mf-detail{font-size:11.5px;color:var(--muted);line-height:1.55}
+.live-transcript{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.lt-header{background:rgba(229,62,62,.08);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.lt-title{font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.1em;text-transform:uppercase}
+.lt-live{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--green)}
+.lt-body{padding:14px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.lt-line{font-size:12px;line-height:1.6;opacity:0;transition:opacity .4s}
+.lt-line.vis{opacity:1}
+.lt-speaker{font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:3px;margin-right:6px}
+.lt-speaker.a{background:rgba(229,62,62,.15);color:var(--red)}
+.lt-speaker.b{background:rgba(255,255,255,.07);color:var(--muted)}
+.lt-alert{background:rgba(229,62,62,.06);border:1px solid rgba(229,62,62,.2);border-radius:7px;padding:8px 12px;font-family:var(--mono);font-size:10px;color:var(--red);opacity:0;transition:opacity .5s}
+.lt-alert.vis{opacity:1}
+.lt-insight{background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.18);border-radius:7px;padding:8px 12px;font-size:11.5px;color:var(--text2);opacity:0;transition:opacity .5s}
+.lt-insight.vis{opacity:1}
+/* CTA */
+#cta{padding:110px 40px;text-align:center;background:var(--bg);border-top:1px solid var(--border2)}
+.cta-h{font-family:'Rajdhani',sans-serif;font-size:clamp(34px,5vw,58px);font-weight:700;line-height:1.1;margin-bottom:14px}
+.cta-h .r{color:var(--red)}
+.cta-p{font-size:15px;color:var(--muted);margin-bottom:36px;font-weight:300}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+footer{background:var(--bg2);border-top:1px solid var(--border2);padding:28px 60px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;position:relative;z-index:2}
+.ft-logo{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--red)}
+.ft-txt{font-size:11.5px;color:var(--muted)}
+.ft-live{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--green)}
+</style>
+</head>
+<body>
+
+<div class="circuit-bg">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <g fill="none" stroke="#E53E3E" stroke-width="0.8">
+      <path d="M0,200 H200 V400 H400 V200 H600 V600 H800 V200 H1000 V500 H1200 V300 H1440"/>
+      <path d="M0,600 H100 V100 H300 V400 H500 V200 H700 V700 H900 V300 H1100 V600 H1440"/>
+      <path d="M200,0 V200 M400,0 V400 M600,0 V300 M800,0 V200 M1000,0 V500 M1200,0 V300"/>
+      <path d="M100,900 V700 M300,900 V400 M500,900 V600 M700,900 V700 M900,900 V300 M1100,900 V600"/>
+      <circle cx="200" cy="200" r="3" fill="#E53E3E"/><circle cx="400" cy="400" r="3" fill="#E53E3E"/>
+      <circle cx="600" cy="300" r="3" fill="#E53E3E"/><circle cx="800" cy="200" r="3" fill="#E53E3E"/>
+      <circle cx="1000" cy="500" r="3" fill="#E53E3E"/><circle cx="1200" cy="300" r="3" fill="#E53E3E"/>
+    </g>
+  </svg>
+</div>
+<div class="orb orb1"></div><div class="orb orb2"></div>
+
+<nav>
+  <div class="nav-logo">NitiVox<span>.AI</span></div>
+  <div class="nav-links">
+    <button class="nl" onclick="scroll2('research')">Research Calls</button>
+    <button class="nl" onclick="scroll2('bodydouble')">Body Double</button>
+    <button class="nl" onclick="scroll2('ghostmode')">Ghost Mode</button>
+    <button class="nl" onclick="scroll2('intel')">Intelligence</button>
+    <button class="nl" onclick="scroll2('ambient')">Ambient AI</button>
+    <button class="nl" onclick="scroll2('callmonitor')">Call Monitor</button>
+  </div>
+  <button class="nbtn" onclick="scroll2('login-anchor')">Open Login / Signup</button>
+</nav>
+
+<!-- HERO -->
+<section style="position:relative;z-index:2">
+  <div id="hero">
+    <div>
+      <div class="hero-badge"><div class="live-dot"></div>Autonomous Voice Intelligence · Live</div>
+      <h1 class="hero-title"><span class="r">NitiVox</span>.AI</h1>
+      <div class="hero-sub-label">Autonomous Voice Intelligence Agent</div>
+      <p class="hero-desc">Your personal AI that makes calls, gathers intelligence from your network, and handles your world — all while you sleep. Wake up to a complete report.</p>
+      <div class="waveform">
+        <div class="wb" style="animation-delay:0s"></div><div class="wb" style="animation-delay:.08s"></div>
+        <div class="wb" style="animation-delay:.16s"></div><div class="wb" style="animation-delay:.24s"></div>
+        <div class="wb" style="animation-delay:.32s"></div><div class="wb" style="animation-delay:.24s"></div>
+        <div class="wb" style="animation-delay:.16s"></div><div class="wb" style="animation-delay:.08s"></div>
+        <div class="wb" style="animation-delay:0s"></div><div class="wb" style="animation-delay:.08s"></div>
+        <div class="wb" style="animation-delay:.16s"></div><div class="wb" style="animation-delay:.24s"></div>
+      </div>
+      <div class="hero-btns">
+        <button class="btn-r" onclick="scroll2('research')">Explore Features</button>
+        <button class="btn-o" onclick="scroll2('login-anchor')">Sign In →</button>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="hero-card-title">NitiVox.AI</div>
+      <div class="hero-card-mono">Autonomous Voice Intelligence Agent</div>
+      <ul class="hero-list">
+        <li>AI Body Double — answers calls in your cloned voice</li>
+        <li>Ghost Mode — listen silently with live AI suggestions</li>
+        <li>Research Calls — AI gathers intel from your network</li>
+        <li>Background Intelligence — searchable memory of your life</li>
+        <li>Ambient Intelligence — detects background sounds silently</li>
+        <li>Silent Call Monitor — AI listens, transcribes, flags moments</li>
+        <li>Telegram Command Center — control everything via bot</li>
+        <li>Omni-Channel Dispatch — Email, Telegram, Discord, Voice</li>
+      </ul>
+      <button class="btn-hero" onclick="scroll2('login-anchor')">Open Login / Signup</button>
+    </div>
+  </div>
+</section>
+
+<div id="stats" style="position:relative;z-index:2">
+  <div class="stat"><div class="stat-num">&lt;3s</div><div class="stat-lbl">Dispatch Time</div></div>
+  <div class="stat"><div class="stat-num">4</div><div class="stat-lbl">Channels Live</div></div>
+  <div class="stat"><div class="stat-num">24/7</div><div class="stat-lbl">Background Agent</div></div>
+  <div class="stat"><div class="stat-num">0</div><div class="stat-lbl">Buttons Needed</div></div>
+  <div class="stat"><div class="stat-num">∞</div><div class="stat-lbl">Memory</div></div>
+</div>
+
+<!-- RESEARCH CALLS -->
+<section id="research">
+<div class="sec-wrap">
+  <div class="eyebrow">Feature 01</div>
+  <h2 class="sec-h">Research Calls — <span class="r">Your AI Detective</span></h2>
+  <p class="sec-p">Going flat hunting? Planning a group trip? Need honest feedback? Send your AI to call multiple people, collect what everyone really thinks, and get a clear report — without you making a single call.</p>
+  <div class="two-col reveal">
+    <div>
+      <div class="call-orch">
+        <div class="orch-title">⚡ Research Call — Flat Hunting in Bangalore</div>
+        <div class="center-node">🤖</div>
+        <div class="contacts-ring">
+          <div class="cnode" id="cn1"><div class="cav">👨</div><div><div class="cname">Amit (PG owner)</div><div class="cstatus" id="cs1">Queued</div></div></div>
+          <div class="cnode" id="cn2"><div class="cav">👩</div><div><div class="cname">Sunita (Flat owner)</div><div class="cstatus" id="cs2">Queued</div></div></div>
+          <div class="cnode" id="cn3"><div class="cav">👨‍💼</div><div><div class="cname">Ravi (Broker)</div><div class="cstatus" id="cs3">Queued</div></div></div>
+          <div class="cnode" id="cn4"><div class="cav">👩‍💻</div><div><div class="cname">Deepa (Hostel)</div><div class="cstatus" id="cs4">Queued</div></div></div>
         </div>
-      </section>
-    </main>
-    <script>
-      document.getElementById("enterAppBtn")?.addEventListener("click", () => {
-        window.open("/login", "_blank", "noopener,noreferrer");
-      });
-    </script>
-  </body>
+        <div class="prog-wrap">
+          <div style="color:var(--muted);font-size:10px;letter-spacing:.08em">RESEARCH PROGRESS</div>
+          <div class="prog-bar-bg"><div class="prog-bar" id="rpb"></div></div>
+          <div class="prog-labels"><span id="rpt">Initializing...</span><span id="rpp">0%</span></div>
+        </div>
+      </div>
+      <div class="pattern-viz reveal" style="transition-delay:.2s">
+        <div class="pv-title">📊 Patterns Found — 4 Calls Analyzed</div>
+        <div class="prow"><div class="plabel">Hidden charges exist</div><div class="pbar-bg"><div class="pbar" data-w="75" style="background:var(--red)"></div></div><div class="pcnt">3/4</div></div>
+        <div class="prow"><div class="plabel">Metro within 1km</div><div class="pbar-bg"><div class="pbar" data-w="50" style="background:#F97316"></div></div><div class="pcnt">2/4</div></div>
+        <div class="prow"><div class="plabel">Wi-Fi included</div><div class="pbar-bg"><div class="pbar" data-w="100" style="background:var(--green)"></div></div><div class="pcnt">4/4</div></div>
+        <div class="prow"><div class="plabel">Best value overall</div><div class="pbar-bg"><div class="pbar" data-w="100" style="background:var(--red)"></div></div><div class="pcnt">Sunita's flat</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="report-chat">
+        <div class="chat-hdr"><div class="chat-av">⚡</div><div><div class="chat-nm">NitiVox Agent</div><div class="chat-on">● Research complete</div></div></div>
+        <div class="chat-body">
+          <div class="cmsg user" id="rcm1">I'm looking for a flat in Koramangala under ₹12,000. Call these 4 people and find me the best option.<div style="font-size:9px;color:rgba(255,255,255,.35);margin-top:3px;text-align:right">10:30 PM</div></div>
+          <div class="typing" id="rtyp1"><div class="td"></div><div class="td"></div><div class="td"></div></div>
+          <div class="cmsg bot" id="rcm2"><span class="ctag">// CALLING 4 CONTACTS NOW</span>On it. Calling all 4 as potential tenants asking about availability, price, and facilities.<br><br>📞 Amit (PG) → Dialing<br>📞 Sunita (Flat) → Queued<br>📞 Ravi (Broker) → Queued<br>📞 Deepa (Hostel) → Queued<br><br>I'll send you the full comparison in ~45 min.<div style="font-size:9px;color:var(--muted2);margin-top:3px">10:30 PM</div></div>
+          <div class="cmsg bot" id="rcm3"><span class="ctag">// FLAT HUNT REPORT — 4 CALLS DONE</span><strong>🏆 Best Option: Sunita's Flat — ₹10,500/mo</strong><br><br>• Amit's PG: ₹9,000 but 3 hidden charges, no kitchen<br>• Sunita's flat: ₹10,500, 1 BHK, Wi-Fi included, 800m from metro<br>• Ravi (broker): ₹13,000 + 1 month brokerage — over budget<br>• Deepa's hostel: ₹8,500 but shared room, no privacy<br><br><span class="cins">✅ Recommend: Visit Sunita's flat first. Best value, no hidden charges.</span><div style="font-size:9px;color:var(--muted2);margin-top:3px">11:18 PM</div></div>
+        </div>
+      </div>
+      <div class="rsteps reveal" style="transition-delay:.3s">
+        <div class="rstep"><div class="rst-icon">💬</div><div class="rst-num">1</div><div class="rst-lbl">You Command</div><div class="rst-sub">Tell AI what to find out</div></div>
+        <div class="rstep"><div class="rst-icon">📞</div><div class="rst-num">2</div><div class="rst-lbl">AI Calls All</div><div class="rst-sub">Natural conversations, no scripts</div></div>
+        <div class="rstep"><div class="rst-icon">📊</div><div class="rst-num">3</div><div class="rst-lbl">Report Sent</div><div class="rst-sub">Clear recommendation delivered</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESEARCH CALLS RESULT SIMULATION -->
+  <div class="reveal" style="margin-top:64px;transition-delay:.1s">
+    <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.15em;text-transform:uppercase;margin-bottom:16px">Full Report Flow — Real Example</div>
+    <h3 style="font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;margin-bottom:10px">You say it. AI does it. <span class="r">You read the result.</span></h3>
+    <p style="font-size:13.5px;color:var(--muted);max-width:620px;margin-bottom:32px;font-weight:300;line-height:1.7">Watch the complete flow — from a simple command to a full report arriving in your Telegram 18 minutes later, while you were free to do anything else.</p>
+
+    <div class="two-col">
+      <div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px">⏱ What happened while you relaxed</div>
+          <div class="rc-timeline">
+            <div class="rc-ev" id="rcte1">
+              <div class="rc-dot-col"><div class="rc-dot" style="background:var(--red)"></div><div class="rc-ln"></div></div>
+              <div class="rc-content">
+                <div class="rc-time">11:30 PM</div>
+                <div class="rc-label">You sent the command</div>
+                <div class="rc-detail">"Ask my 4 friends which restaurant they'd prefer for Saturday dinner — budget ₹500 each."</div>
+              </div>
+            </div>
+            <div class="rc-ev" id="rcte2">
+              <div class="rc-dot-col"><div class="rc-dot" style="background:var(--red)"></div><div class="rc-ln"></div></div>
+              <div class="rc-content">
+                <div class="rc-time">11:31 PM</div>
+                <div class="rc-label">AI called Aman</div>
+                <div class="rc-detail">3 min conversation. Prefers North Indian, suggested "Barbeque Nation".</div>
+              </div>
+            </div>
+            <div class="rc-ev" id="rcte3">
+              <div class="rc-dot-col"><div class="rc-dot" style="background:var(--red)"></div><div class="rc-ln"></div></div>
+              <div class="rc-content">
+                <div class="rc-time">11:35 PM</div>
+                <div class="rc-label">AI called Neha</div>
+                <div class="rc-detail">2 min. Wants something "cozy, not too loud". Suggested Café Azzure.</div>
+              </div>
+            </div>
+            <div class="rc-ev" id="rcte4">
+              <div class="rc-dot-col"><div class="rc-dot" style="background:var(--red)"></div><div class="rc-ln"></div></div>
+              <div class="rc-content">
+                <div class="rc-time">11:40 PM</div>
+                <div class="rc-label">AI called Dev + Priyanka</div>
+                <div class="rc-detail">Both prefer rooftop or outdoor. Dev said "no loud music please".</div>
+              </div>
+            </div>
+            <div class="rc-ev" id="rcte5">
+              <div class="rc-dot-col"><div class="rc-dot" style="background:var(--green)"></div></div>
+              <div class="rc-content">
+                <div class="rc-time">11:48 PM</div>
+                <div class="rc-label" style="color:var(--green)">Report delivered to your Telegram ✅</div>
+                <div class="rc-detail">All 4 calls done. You made zero calls.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+          <div style="background:rgba(229,62,62,.08);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px">
+            <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--red2),var(--red));display:flex;align-items:center;justify-content:center;font-size:14px">⚡</div>
+            <div><div style="font-size:12.5px;font-weight:600">NitiVox Agent</div><div style="font-size:10px;color:var(--green)">● Research complete — 18 mins ago</div></div>
+          </div>
+          <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+            <div class="rc-report-msg" id="rcrm1">
+              <div style="font-family:var(--mono);font-size:9px;color:var(--red);margin-bottom:5px">// RESTAURANT RESEARCH — 4/4 CALLS DONE</div>
+              <div style="font-size:12.5px;color:var(--text2);line-height:1.65">
+                <strong>📊 What everyone said:</strong><br>
+                🟢 Outdoor/rooftop seating → <strong>3 out of 4</strong> prefer this<br>
+                🟢 Quiet, not loud → <strong>all 4</strong> mentioned this<br>
+                🔴 Budget ₹500/head → <strong>all 4</strong> are fine with this<br>
+                🍽 Mentioned: Café Azzure (2×), Barbeque Nation (1×)
+              </div>
+            </div>
+            <div class="rc-report-msg" id="rcrm2">
+              <div style="font-family:var(--mono);font-size:9px;color:var(--green);margin-bottom:5px">// RECOMMENDATION</div>
+              <div style="font-size:12.5px;color:var(--text2);line-height:1.65">
+                <strong>🏆 Best pick: Café Azzure, Koramangala</strong><br>
+                Rooftop ✅ · Quiet ✅ · ~₹450/head ✅<br><br>
+                Neha specifically mentioned it, and Dev's preference (outdoor, no loud music) matches perfectly.<br><br>
+                <span style="font-family:var(--mono);font-size:10px;color:var(--green)">✅ Book for 7pm Saturday. Want me to send everyone the details?</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;background:rgba(229,62,62,.05);border:1px solid rgba(229,62,62,.15);border-radius:10px;padding:14px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--red);margin-bottom:8px">⏱ TOTAL TIME SPENT BY YOU</div>
+          <div style="display:flex;gap:20px">
+            <div style="text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--red)">18s</div><div style="font-size:10px;color:var(--muted)">To type the command</div></div>
+            <div style="text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--green)">0</div><div style="font-size:10px;color:var(--muted)">Calls made by you</div></div>
+            <div style="text-align:center"><div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--text)">18m</div><div style="font-size:10px;color:var(--muted)">Total elapsed time</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- BODY DOUBLE -->
+<section id="bodydouble">
+<div class="sec-wrap" style="background:var(--bg2)">
+  <div class="eyebrow">Feature 02</div>
+  <h2 class="sec-h">AI Body Double — <span class="r">You, Always Available</span></h2>
+  <p class="sec-p">An AI trained on everything about you answers incoming calls in your cloned voice — recruiter, old friend, landlord, anyone. You get a full transcript of what was said.</p>
+
+  <!-- SCENARIO TABS -->
+  <div class="reveal" style="margin-bottom:52px">
+    <div class="bd-tabs">
+      <button class="bdtab active" onclick="switchBD(0)">🏠 Landlord</button>
+      <button class="bdtab" onclick="switchBD(1)">👫 Old Friend</button>
+      <button class="bdtab" onclick="switchBD(2)">🛵 Delivery Guy</button>
+      <button class="bdtab" onclick="switchBD(3)">😅 Relative Check-in</button>
+    </div>
+
+    <div class="voice-demo">
+      <div class="vhdr">
+        <div class="vicon">🎙️</div>
+        <div><div class="vname">Aryan's AI Double</div><div class="vsub">Voice cloned · Memory loaded · Online</div></div>
+        <div class="vstatus"><div class="gdot"></div>Active</div>
+      </div>
+
+      <!-- SCENARIO 0: LANDLORD -->
+      <div class="bd-scenario" id="bds0">
+        <div class="call-sim">
+          <div class="csim-title">📞 Incoming — Mr. Mehta (Landlord, saved contact)</div>
+          <div class="vwave"><div class="vwb" style="animation-delay:0s"></div><div class="vwb" style="animation-delay:.1s"></div><div class="vwb" style="animation-delay:.2s"></div><div class="vwb" style="animation-delay:.3s"></div><div class="vwb" style="animation-delay:.2s"></div><div class="vwb" style="animation-delay:.1s"></div><div class="vwb" style="animation-delay:0s"></div></div>
+          <div class="call-row vis"><div class="cspk caller">Landlord</div><div class="ctxt">Hello, this month's rent hasn't come yet — it's already the 8th. Everything okay?</div></div>
+          <div class="call-row vis"><div class="cspk ai">AI</div><div class="ctxt">Yes Uncle, I'm so sorry for the delay — I had a bank transfer issue. I'll make sure it goes through by tomorrow morning. Apologies for the inconvenience.</div></div>
+          <div class="call-row vis"><div class="cspk caller">Landlord</div><div class="ctxt">Alright. Also, the water pressure on the second floor has been low since last week.</div></div>
+          <div class="call-row vis"><div class="cspk ai">AI</div><div class="ctxt">Noted, I'll take a look at it this weekend. If it needs a plumber I'll let you know in advance. Thank you for telling me.</div></div>
+        </div>
+        <div><div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:7px;letter-spacing:.08em">MEMORY USED</div><div class="mem-tags"><div class="mtag">Mr. Mehta = landlord</div><div class="mtag">Respectful tone</div><div class="mtag">Rent due 1st of month</div><div class="mtag">Acknowledge issues</div></div></div>
+      </div>
+
+      <!-- SCENARIO 1: OLD FRIEND -->
+      <div class="bd-scenario" id="bds1" style="display:none">
+        <div class="call-sim">
+          <div class="csim-title">📞 Incoming — Kabir (College friend, saved contact)</div>
+          <div class="vwave"><div class="vwb" style="animation-delay:0s"></div><div class="vwb" style="animation-delay:.1s"></div><div class="vwb" style="animation-delay:.2s"></div><div class="vwb" style="animation-delay:.3s"></div><div class="vwb" style="animation-delay:.2s"></div><div class="vwb" style="animation-delay:.1s"></div><div class="vwb" style="animation-delay:0s"></div></div>
+          <div class="call-row vis"><div class="cspk caller">Kabir</div><div class="ctxt">Hey man, haven't heard from you in weeks! Are you coming for Neel's birthday this Saturday?</div></div>
+          <div class="call-row vis"><div class="cspk ai">AI</div><div class="ctxt">Hey Kabir! Sorry I've been MIA — it's been a crazy few weeks. Saturday? I should be free, what's the plan? Where are you guys going?</div></div>
+          <div class="call-row vis"><div class="cspk caller">Kabir</div><div class="ctxt">We're thinking rooftop dinner near Indiranagar. Around 7pm. You in?</div></div>
+          <div class="call-row vis"><div class="cspk ai">AI</div><div class="ctxt">That sounds great, I'm in! Send me the location closer to the day. And what should I get him — does he need anything?</div></div>
+        </div>
+        <div><div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:7px;letter-spacing:.08em">MEMORY USED</div><div class="mem-tags"><div class="mtag">Kabir = close friend</div><div class="mtag">Casual warm tone</div><div class="mtag">Free on weekends</div><div class="mtag">Bangalore location</div></div></div>
+      </div>
+
+      <!-- SCENARIO 2: DELIVERY GUY -->
+      <div class="bd-scenario" id="bds2" style="display:none">
+        <div class="call-sim">
+          <div class="csim-title">📞 Incoming — Unknown number (Delivery agent)</div>
+          <div class="vwave"><div class="vwb" style="animation-delay:0s"></div><div class="vwb" style="animation-delay:.1s"></div><div class="vwb" style="animation-delay:.2s"></div><div class="vwb" style="animation-delay:.3s"></div><div class="vwb" style="animation-delay:.2s"></div><div class="vwb" style="animation-delay:.1s"></div><div class="vwb" style="animation-delay:0s"></div></div>
+          <div class="call-row vis"><div class="cspk caller">Delivery</div><div class="ctxt">Hello, I'm outside your building for a delivery. Can you come down or give me the flat number?</div></div>
+          <div class="call-row vis"><div class="cspk ai">AI</div><div class="ctxt">Hi, I'm Flat 304 on the third floor. The building gate code is 1234. You can leave it with the security guard if I don't come down in 2 minutes.</div></div>
+          <div class="call-row vis"><div class="cspk caller">Delivery</div><div class="ctxt">Okay, should I ring the bell or wait at reception?</div></div>
+          <div class="call-row vis"><div class="cspk ai">AI</div><div class="ctxt">Just leave it with the security guard at reception — his name is Suresh. Thank you!</div></div>
+        </div>
+        <div><div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:7px;letter-spacing:.08em">MEMORY USED</div><div class="mem-tags"><div class="mtag">Flat → 304, 3rd floor</div><div class="mtag">Gate code → 1234</div><div class="mtag">Guard → Suresh</div><div class="mtag">Unknown = polite + helpful</div></div></div>
+      </div>
+
+      <!-- SCENARIO 3: RELATIVE CHECK-IN -->
+      <div class="bd-scenario" id="bds3" style="display:none">
+        <div class="call-sim">
+          <div class="csim-title">📞 Incoming — Uncle Prakash (Saved as family)</div>
+          <div class="vwave"><div class="vwb" style="animation-delay:0s"></div><div class="vwb" style="animation-delay:.1s"></div><div class="vwb" style="animation-delay:.2s"></div><div class="vwb" style="animation-delay:.3s"></div><div class="vwb" style="animation-delay:.2s"></div><div class="vwb" style="animation-delay:.1s"></div><div class="vwb" style="animation-delay:0s"></div></div>
+          <div class="call-row vis"><div class="cspk caller">Uncle</div><div class="ctxt">Beta, how are you? Your mother said you've been very busy. Are you eating properly and getting enough sleep?</div></div>
+          <div class="call-row vis"><div class="cspk ai">AI</div><div class="ctxt">Yes Uncle, I'm doing well! Work has been intense but I'm managing. Eating well and sleeping fine — don't worry. How is everyone at home?</div></div>
+          <div class="call-row vis"><div class="cspk caller">Uncle</div><div class="ctxt">Good good. Your cousins were asking about you. Will you come home for Diwali this year?</div></div>
+          <div class="call-row vis"><div class="cspk ai">AI</div><div class="ctxt">I'm planning to! Should be able to take a few days off around Diwali. I'll confirm once I know my schedule. Please tell everyone I said hello.</div></div>
+        </div>
+        <div><div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-bottom:7px;letter-spacing:.08em">MEMORY USED</div><div class="mem-tags"><div class="mtag">Uncle Prakash = family</div><div class="mtag">Warm respectful tone</div><div class="mtag">Reassure about health</div><div class="mtag">Diwali = likely free</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRAIN BY TALKING SIMULATION -->
+  <div class="reveal" style="transition-delay:.15s">
+    <div class="eyebrow" style="margin-bottom:16px">Train by Talking</div>
+    <h3 style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;margin-bottom:10px">Just Call and <span class="r">Talk Freely</span></h3>
+    <p style="font-size:14px;color:var(--muted);max-width:520px;margin-bottom:32px;font-weight:300;line-height:1.7">No forms. No onboarding. Just call your AI number and tell it about yourself. It extracts, structures, and stores everything automatically.</p>
+
+    <div class="two-col">
+      <!-- TRAINING CALL SIMULATION -->
+      <div class="train-demo">
+        <div class="train-header">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.12em;text-transform:uppercase">🎙️ Training Session — User Speaking</div>
+          <div class="train-rec"><div class="rec-dot"></div>Recording</div>
+        </div>
+        <div class="train-transcript" id="trainTranscript">
+          <div class="train-line user-line" id="tr1">
+            <div class="tl-speaker">You</div>
+            <div class="tl-text">I'm Rahul, a software developer in Pune. I live in a rented flat in Kothrud, Flat 12B on the 4th floor.</div>
+          </div>
+          <div class="train-extract" id="te1">
+            <div class="te-icon">✦</div>
+            <div class="te-items">
+              <div class="te-item">Name → Rahul</div>
+              <div class="te-item">City → Pune</div>
+              <div class="te-item">Flat → 12B, 4th floor, Kothrud</div>
+            </div>
+          </div>
+          <div class="train-line user-line" id="tr2">
+            <div class="tl-speaker">You</div>
+            <div class="tl-text">My best friend is Neel — we've known each other since college. If he calls, be casual and friendly. He's probably asking about our Goa trip in January.</div>
+          </div>
+          <div class="train-extract" id="te2">
+            <div class="te-icon">✦</div>
+            <div class="te-items">
+              <div class="te-item">Contact: Neel → best friend</div>
+              <div class="te-item">Tone with Neel → casual, friendly</div>
+              <div class="te-item">Context → Goa trip, January</div>
+            </div>
+          </div>
+          <div class="train-line user-line" id="tr3">
+            <div class="tl-speaker">You</div>
+            <div class="tl-text">My landlord is Mr. Mehta. Rent is ₹14,000 due on the 5th. Always be polite and apologetic if he asks about rent. Never mention I'm travelling.</div>
+          </div>
+          <div class="train-extract" id="te3">
+            <div class="te-icon">✦</div>
+            <div class="te-items">
+              <div class="te-item">Landlord → Mr. Mehta</div>
+              <div class="te-item">Rent → ₹14,000 on 5th</div>
+              <div class="te-item">Rule → Never mention travelling</div>
+            </div>
+          </div>
+          <div class="train-line user-line" id="tr4">
+            <div class="tl-speaker">You</div>
+            <div class="tl-text">If anyone unknown calls and asks where I am — just say I'm in a meeting and will call back. Take their name and number.</div>
+          </div>
+          <div class="train-extract" id="te4">
+            <div class="te-icon">✦</div>
+            <div class="te-items">
+              <div class="te-item">Unknown callers → "In a meeting"</div>
+              <div class="te-item">Always take name + number</div>
+            </div>
+          </div>
+        </div>
+        <div class="train-footer">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--green)">✅ 14 facts extracted · Memory updated · Body Double ready</div>
+        </div>
+      </div>
+
+      <!-- MEMORY MAP -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.15em;text-transform:uppercase;margin-bottom:4px">Extracted Memory Map</div>
+
+        <div class="mem-section reveal" style="transition-delay:.1s">
+          <div class="mem-sec-title">👤 Identity</div>
+          <div class="mem-grid">
+            <div class="mem-cell"><div class="mc-key">Name</div><div class="mc-val">Rahul</div></div>
+            <div class="mem-cell"><div class="mc-key">City</div><div class="mc-val">Pune</div></div>
+            <div class="mem-cell"><div class="mc-key">Address</div><div class="mc-val">Flat 12B, Kothrud</div></div>
+            <div class="mem-cell"><div class="mc-key">Profession</div><div class="mc-val">Software Dev</div></div>
+          </div>
+        </div>
+
+        <div class="mem-section reveal" style="transition-delay:.2s">
+          <div class="mem-sec-title">🏠 Home Info</div>
+          <div class="mem-grid">
+            <div class="mem-cell"><div class="mc-key">Landlord</div><div class="mc-val">Mr. Mehta</div></div>
+            <div class="mem-cell"><div class="mc-key">Rent</div><div class="mc-val">₹14,000 / 5th</div></div>
+            <div class="mem-cell"><div class="mc-key">Floor</div><div class="mc-val">4th floor</div></div>
+            <div class="mem-cell"><div class="mc-key">Rule</div><div class="mc-val">Never say travelling</div></div>
+          </div>
+        </div>
+
+        <div class="mem-section reveal" style="transition-delay:.3s">
+          <div class="mem-sec-title">👥 Contact Rules</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="contact-rule"><div class="cr-name">Neel</div><div class="cr-rule">Casual · Best friend · Goa trip Jan context</div></div>
+            <div class="contact-rule"><div class="cr-name">Mr. Mehta</div><div class="cr-rule">Respectful · Apologetic if rent late</div></div>
+            <div class="contact-rule"><div class="cr-name">Unknown</div><div class="cr-rule">"In a meeting" · Take name + number</div></div>
+            <div class="contact-rule"><div class="cr-name">Family</div><div class="cr-rule">Warm · Reassuring · Don't over-share</div></div>
+          </div>
+        </div>
+
+        <div class="card reveal" style="transition-delay:.4s;background:rgba(229,62,62,.05);border-color:rgba(229,62,62,.2)">
+          <div class="card-tag">Always Learning</div>
+          <div class="card-h">Memory Updates Every Call</div>
+          <div class="card-b">After every handled call, new facts get auto-added. Body Double gets smarter about you without any extra effort — just from the calls it handles.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- UNKNOWN QUESTION LOOP SIMULATION -->
+  <div class="reveal" style="margin-top:64px;transition-delay:.1s">
+    <div class="eyebrow" style="margin-bottom:16px">Follow-up Recovery</div>
+    <h3 style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;margin-bottom:10px">Doesn't know something? <span class="r">It asks you. Then calls back.</span></h3>
+    <p style="font-size:14px;color:var(--muted);max-width:580px;margin-bottom:32px;font-weight:300;line-height:1.7">When a caller asks something the AI hasn't been told yet — it doesn't guess or go silent. It gracefully holds the answer, pings you for the information, and calls the person back once you respond.</p>
+
+    <div class="two-col">
+      <!-- LEFT: THE FULL FLOW DIAGRAM -->
+      <div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px">⚡ Complete Flow — 3 Stages</div>
+
+          <!-- STAGE 1 -->
+          <div style="margin-bottom:20px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <div style="background:var(--red);color:#fff;font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px">Stage 1</div>
+              <div style="font-size:12px;font-weight:600;color:var(--text2)">AI receives call from Kabir — gets an unknown question</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:7px">
+              <div class="call-row vis" style="margin:0"><div class="cspk caller" style="font-size:9px">Kabir</div><div class="ctxt" style="font-size:11.5px">Hey, what time does Rahul usually finish work? I want to plan our evening.</div></div>
+              <div class="call-row vis" style="margin:0"><div class="cspk ai" style="font-size:9px">AI</div><div class="ctxt" style="font-size:11.5px">Hey Kabir! I don't have Rahul's exact schedule right now, but I'll check with him and get back to you as soon as I have an answer — probably within the hour!</div></div>
+            </div>
+          </div>
+
+          <!-- ARROW -->
+          <div style="text-align:center;font-size:18px;margin-bottom:16px;color:var(--red)">↓</div>
+
+          <!-- STAGE 2 -->
+          <div style="margin-bottom:20px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <div style="background:rgba(229,62,62,.2);color:var(--red);font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;border:1px solid var(--border)">Stage 2</div>
+              <div style="font-size:12px;font-weight:600;color:var(--text2)">AI immediately pings you on Telegram</div>
+            </div>
+            <div style="background:var(--bg3);border:1px solid rgba(229,62,62,.15);border-radius:9px;padding:12px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border2)">
+                <div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--red2),var(--red));display:flex;align-items:center;justify-content:center;font-size:11px">⚡</div>
+                <div style="font-size:11px;font-weight:600">NitiVox Agent</div>
+                <div style="font-size:9px;color:var(--green);margin-left:auto">● Just now</div>
+              </div>
+              <div style="font-size:12px;color:var(--text2);line-height:1.65;margin-bottom:8px">
+                <span style="font-family:var(--mono);font-size:9px;color:var(--red);display:block;margin-bottom:4px">// GAP DETECTED — KABIR'S CALL</span>
+                Kabir asked: <strong>"What time does Rahul finish work?"</strong><br>
+                I don't have this in memory yet. What should I tell him?
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <div style="background:rgba(229,62,62,.1);border:1px solid rgba(229,62,62,.25);border-radius:5px;padding:4px 10px;font-family:var(--mono);font-size:10px;color:var(--red);cursor:pointer">Reply here</div>
+                <div style="background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:5px;padding:4px 10px;font-family:var(--mono);font-size:10px;color:var(--green);cursor:pointer">Call me to ask</div>
+                <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:5px;padding:4px 10px;font-family:var(--mono);font-size:10px;color:var(--muted);cursor:pointer">Skip this time</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ARROW -->
+          <div style="text-align:center;font-size:18px;margin-bottom:16px;color:var(--red)">↓</div>
+
+          <!-- STAGE 3 -->
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <div style="background:rgba(34,197,94,.15);color:var(--green);font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;border:1px solid rgba(34,197,94,.3)">Stage 3</div>
+              <div style="font-size:12px;font-weight:600;color:var(--text2)">You reply → AI calls Kabir back</div>
+            </div>
+            <div style="background:var(--bg3);border-radius:9px;padding:12px;margin-bottom:10px">
+              <div style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:5px">YOUR REPLY ON TELEGRAM:</div>
+              <div style="font-size:12.5px;color:var(--text2)">"Usually done by 7pm. Tell him I'm free after 7:30."</div>
+            </div>
+            <div style="background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.2);border-radius:9px;padding:12px">
+              <div style="font-family:var(--mono);font-size:9px;color:var(--green);margin-bottom:8px">// CALLING KABIR BACK — WITH YOUR PERMISSION</div>
+              <div class="call-row vis" style="margin:0 0 6px"><div class="cspk ai" style="font-size:9px">AI</div><div class="ctxt" style="font-size:11.5px">Hey Kabir, just checked with Rahul — he's usually done by 7pm and free after 7:30 this evening!</div></div>
+              <div class="call-row vis" style="margin:0"><div class="cspk caller" style="font-size:9px">Kabir</div><div class="ctxt" style="font-size:11.5px">Oh perfect, that works great. Tell him I'll come around 8 then. Thanks!</div></div>
+            </div>
+
+            <!-- STAGE 4: MEMORY STORED -->
+            <div style="text-align:center;font-size:18px;margin:14px 0 14px;color:var(--red)">↓</div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                <div style="background:rgba(124,92,252,.15);color:#A78BFA;font-family:var(--mono);font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;border:1px solid rgba(124,92,252,.3)">Stage 4</div>
+                <div style="font-size:12px;font-weight:600;color:var(--text2)">Memory permanently updated — no action from you</div>
+              </div>
+              <div style="background:rgba(124,92,252,.05);border:1px solid rgba(124,92,252,.2);border-radius:9px;padding:12px">
+                <div style="font-family:var(--mono);font-size:9px;color:#A78BFA;margin-bottom:10px">✦ MEMORY UPDATED — 2 NEW FACTS STORED</div>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px">
+                  <div style="display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:6px;padding:7px 10px">
+                    <span style="font-size:14px">🕖</span>
+                    <div>
+                      <div style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:1px">NEW FACT</div>
+                      <div style="font-size:11.5px;color:var(--text2)">Rahul's work hours → usually done by 7pm</div>
+                    </div>
+                    <div style="margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--green)">Saved ✓</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:6px;padding:7px 10px">
+                    <span style="font-size:14px">📅</span>
+                    <div>
+                      <div style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:1px">NEW FACT</div>
+                      <div style="font-size:11.5px;color:var(--text2)">Free after 7:30pm — tell contacts this</div>
+                    </div>
+                    <div style="margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--green)">Saved ✓</div>
+                  </div>
+                </div>
+                <div style="background:var(--bg3);border-radius:6px;padding:8px 10px;font-size:11.5px;color:var(--muted);line-height:1.55">
+                  <span style="color:#A78BFA;font-family:var(--mono);font-size:9px;display:block;margin-bottom:3px">WHAT THIS MEANS NEXT TIME:</span>
+                  If anyone else calls asking about Rahul's schedule — the AI already knows. It answers instantly without pinging you again.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: FEATURE CARDS -->
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card reveal" style="transition-delay:.1s;background:rgba(229,62,62,.04);border-color:rgba(229,62,62,.2)">
+          <div class="card-tag">Never Guesses</div>
+          <div class="card-h">Honest When It Doesn't Know</div>
+          <div class="card-b">Instead of making up an answer or going awkwardly silent, the AI tells the caller naturally: "Let me check with Rahul and get back to you." Sounds completely human. No awkward moments.</div>
+        </div>
+        <div class="card reveal" style="transition-delay:.2s">
+          <div class="card-tag">Two Ways to Get Your Answer</div>
+          <div class="card-h">Telegram Message or Direct Call</div>
+          <div class="card-b">The AI either sends you a Telegram message with the question — you reply in seconds — or it calls you directly and asks in voice if it's urgent. You choose which you prefer in settings.</div>
+        </div>
+        <div class="card reveal" style="transition-delay:.3s">
+          <div class="card-tag">Permission Required</div>
+          <div class="card-h">Always Asks Before Calling Back</div>
+          <div class="card-b">The AI never calls the original person back without your explicit go-ahead. You see exactly what it will say before it makes the call. You can edit the message or cancel entirely.</div>
+        </div>
+        <div class="card reveal" style="transition-delay:.4s">
+          <div class="card-tag">Learns From Every Gap</div>
+          <div class="card-h">Auto-Adds to Memory</div>
+          <div class="card-b">Every time you fill a gap, that answer is permanently added to the AI's memory. Next time anyone asks the same question — it already knows. Your Body Double gets smarter with every interaction.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+<section id="ghostmode">
+<div class="sec-wrap">
+  <div class="eyebrow">Feature 03</div>
+  <h2 class="sec-h">Ghost Mode — <span class="r">The Invisible Co-Pilot</span></h2>
+  <p class="sec-p">Listen to any call silently and invisibly. Real-time AI suggestions appear on your screen. Take over with one tap — the caller never knows you were silent.</p>
+  <div class="two-col reveal">
+    <div>
+      <div class="bridge-diag">
+        <div class="bdiag-title">⚡ Conference Bridge — Active</div>
+        <div class="bnodes">
+          <div class="bnode"><div class="bcirc active">👤</div><div class="blbl">Caller</div><div class="bsub">Speaking</div></div>
+          <div class="bline-wrap"><div class="bline"></div></div>
+          <div class="bnode"><div class="bcirc active">🤖</div><div class="blbl">NitiVox AI</div><div class="bsub">Analyzing</div></div>
+          <div class="bline-wrap"><div class="bline m"></div></div>
+          <div class="bnode"><div class="bcirc muted">🫥</div><div class="blbl">You</div><div class="bsub" style="color:var(--muted)">Silent</div></div>
+        </div>
+        <div style="background:rgba(229,62,62,.05);border:1px solid rgba(229,62,62,.14);border-radius:7px;padding:9px 13px;margin-bottom:14px;font-family:var(--mono);font-size:10px;color:var(--muted)">
+          <span style="color:var(--red)">●</span> In call · Muted · Invisible · <span style="color:var(--green)">Live suggestions active</span>
+        </div>
+        <div class="sug-feed">
+          <div class="sf-title">🧠 Live AI Suggestions</div>
+          <div class="sug" id="sug1"><div class="sug-icon">💡</div><div><div class="sug-txt">He's asking about availability — mention you're free from Monday.</div><div class="sug-act">Use this →</div></div></div>
+          <div class="sug" id="sug2"><div class="sug-icon">⚠️</div><div><div class="sug-txt">Tone shift — he sounds frustrated. Acknowledge the delay first.</div><div class="sug-act">Acknowledge →</div></div></div>
+          <div class="sug" id="sug3"><div class="sug-icon">📋</div><div><div class="sug-txt">"Deadline" mentioned 3 times — this is the core concern. Address it directly.</div><div class="sug-act">Redirect →</div></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card reveal" style="transition-delay:.1s"><div class="card-tag">How It Works</div><div class="card-h">Call Forwards to Your AI Number</div><div class="card-b">Set carrier forwarding once via a USSD code. All forwarded calls land on Twilio — full audio access, no carrier restrictions.</div></div>
+      <div class="card reveal" style="transition-delay:.2s"><div class="card-tag">Silent Presence</div><div class="card-h">You Join Invisibly</div><div class="card-b">Your line joins conference muted, beep suppressed. The caller hears nothing different. You're a ghost in the call.</div></div>
+      <div class="card reveal" style="transition-delay:.3s"><div class="card-tag">One Tap Takeover</div><div class="card-h">Take Control Anytime</div><div class="card-b">One button unmutes you into the live call. 1-second countdown so handover feels intentional. Seamless to the caller.</div></div>
+      <div class="card reveal" style="transition-delay:.4s"><div class="card-tag">Post-Call</div><div class="card-h">Full Transcript + Summary</div><div class="card-b">Complete transcript stored in memory. Summarized and sent to Telegram with key points and recommended follow-ups.</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- INTELLIGENCE -->
+<section id="intel">
+<div class="sec-wrap" style="background:var(--bg2)">
+  <div class="eyebrow">Feature 04</div>
+  <h2 class="sec-h">Background Intelligence — <span class="r">Your Searchable Memory</span></h2>
+  <p class="sec-p">Imagine being able to ask "what did my friend say about that restaurant 3 months ago?" — and getting an instant answer. Every call, email, and voice note you ever receive is automatically saved and searchable. Forever.</p>
+  <div class="two-col reveal">
+    <div>
+      <!-- VISUAL EXPLAINER: BEFORE / AFTER -->
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px">
+        <div style="background:rgba(229,62,62,.07);border-bottom:1px solid var(--border);padding:10px 16px;font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.1em;text-transform:uppercase">📱 You forgot. NitiVox didn't.</div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+          <div style="background:var(--bg2);border-radius:9px;padding:12px 14px;border:1px solid var(--border2)">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-family:var(--mono)">YOU (3 months later):</div>
+            <div style="font-size:13px;color:var(--text2)">Neel recommended some hotel in Goa during our call last October... what was it? I can't remember.</div>
+          </div>
+          <div style="text-align:center;font-size:20px">↓</div>
+          <div style="background:rgba(229,62,62,.05);border:1px solid rgba(229,62,62,.2);border-radius:9px;padding:12px 14px">
+            <div style="font-family:var(--mono);font-size:10px;color:var(--red);margin-bottom:6px">NITIVOX FOUND IT — Call transcript, Oct 14:</div>
+            <div style="font-size:13px;color:var(--text2);margin-bottom:8px">"Neel mentioned <strong>La Maison, Calangute</strong> — said it's ₹2,800/night, rooftop view, book early."</div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--green)">✅ Source: Call with Neel · Oct 14 · 8:42 PM</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- WHAT GETS INDEXED -->
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px">What gets indexed automatically</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div id="idx1" style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg2);border-radius:7px;opacity:0;transition:opacity .4s,transform .4s;transform:translateX(-8px)">
+            <span style="font-size:18px">📞</span>
+            <div>
+              <div style="font-size:12.5px;font-weight:600">Every call your AI handles</div>
+              <div style="font-size:11px;color:var(--muted)">Full transcript, key points, who said what</div>
+            </div>
+            <div style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--green)">Auto ✓</div>
+          </div>
+          <div id="idx2" style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg2);border-radius:7px;opacity:0;transition:opacity .4s,transform .4s;transform:translateX(-8px)">
+            <span style="font-size:18px">📧</span>
+            <div>
+              <div style="font-size:12.5px;font-weight:600">Your Gmail inbox</div>
+              <div style="font-size:11px;color:var(--muted)">Sender, subject, key content extracted</div>
+            </div>
+            <div style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--green)">Auto ✓</div>
+          </div>
+          <div id="idx3" style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg2);border-radius:7px;opacity:0;transition:opacity .4s,transform .4s;transform:translateX(-8px)">
+            <span style="font-size:18px">🎙️</span>
+            <div>
+              <div style="font-size:12.5px;font-weight:600">Voice notes you record</div>
+              <div style="font-size:11px;color:var(--muted)">Call your AI number and speak — done</div>
+            </div>
+            <div style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--muted)">1 tap</div>
+          </div>
+          <div id="idx4" style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg2);border-radius:7px;opacity:0;transition:opacity .4s,transform .4s;transform:translateX(-8px)">
+            <span style="font-size:18px">🔗</span>
+            <div>
+              <div style="font-size:12.5px;font-weight:600">Links forwarded to your bot</div>
+              <div style="font-size:11px;color:var(--muted)">Articles, pages, content — read and stored</div>
+            </div>
+            <div style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--muted)">Forward</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TERMINAL (kept) -->
+      <div class="terminal">
+        <div class="tbar"><div class="td2" style="background:#FF5F57"></div><div class="td2" style="background:#FEBC2E"></div><div class="td2" style="background:#28C840"></div><div class="tbar-title">nitivox-memory ~ query</div></div>
+        <div class="term-body">
+          <div class="tline" id="tl1"><span class="prompt">→</span><span class="cmd">query("hotel Neel recommended in Goa")</span></div>
+          <div class="tline" id="tl2"><span class="prompt"> </span><span class="inf">Searching 1,204 indexed items...</span></div>
+          <div class="tline" id="tl3"><span class="prompt"> </span><span class="inf">Scanning call transcripts [428]...</span></div>
+          <div class="tline" id="tl4"><span class="prompt"> </span><span class="res">Match found — Call with Neel, Oct 14</span></div>
+          <div class="tline" id="tl5"><span class="prompt"> </span><span class="res">"La Maison, Calangute · ₹2,800/night"</span></div>
+          <div class="tline" id="tl6"><span class="prompt"> </span><span class="wrn">Note: "Book early — fills up fast"</span></div>
+          <div class="tline" id="tl7"><span class="prompt">→</span><span class="cmd">_<span class="cur"></span></span></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card reveal" style="transition-delay:.1s"><div class="card-tag">Zero Effort</div><div class="card-h">Builds Itself Automatically</div><div class="card-b">You don't tag anything. You don't organize anything. Every call handled, every email received — indexed silently in the background. You just ask questions later.</div></div>
+      <div class="card reveal" style="transition-delay:.2s"><div class="card-tag">Ask by Voice</div><div class="card-h">Call Your Memory</div><div class="card-b">Dial your AI number and ask anything out loud — "what was the name of that doctor someone mentioned?" — it searches everything and answers in seconds.</div></div>
+      <div class="card reveal" style="transition-delay:.3s"><div class="card-tag">Never Lose Anything</div><div class="card-h">Everything Is Findable</div><div class="card-b">That shop name someone told you 6 months ago. That advice from a call you forgot to note down. A phone number someone mentioned in passing. All of it — findable instantly.</div></div>
+      <div class="card reveal" style="transition-delay:.4s"><div class="card-tag">Gets Smarter</div><div class="card-h">Compounding Value Over Time</div><div class="card-b">After 6 months of use, your NitiVox memory is a personal knowledge asset you can't rebuild anywhere else. The longer you use it, the more irreplaceable it becomes.</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- TELEGRAM -->
+<section id="telegram">
+<div class="sec-wrap">
+  <div class="eyebrow">Feature 05</div>
+  <h2 class="sec-h">Telegram Command Center — <span class="r">Your Agent Obeys</span></h2>
+  <p class="sec-p">The entire NitiVox platform lives in your Telegram. Type a command in plain English — your agent executes. No app to open. No interface to navigate.</p>
+  <div class="two-col reveal">
+    <div>
+      <div class="tg-phone">
+        <div class="tg-sb"><span>9:41</span><span>NitiVox ⚡</span></div>
+        <div class="tg-hdr"><div class="tg-av">⚡</div><div><div class="tg-nm">NitiVox Agent</div><div class="tg-on">● Always active</div></div></div>
+        <div class="tg-msgs" id="tgMsgs">
+          <div class="tgm user" id="tg1">Call all Project Alpha contacts about microservices<div class="ts">11:42 PM</div></div>
+          <div class="typing" id="tgtyp" style="align-self:flex-start"><div class="td"></div><div class="td"></div><div class="td"></div></div>
+          <div class="tgm bot" id="tg2">✅ Research Calls started — 4 contacts.<br>📞 Calling now. Report in ~45min.<div class="ts">11:42 PM</div></div>
+          <div class="tgm user" id="tg3">What did Rahul say in our last call?<div class="ts">11:43 PM</div></div>
+          <div class="tgm bot" id="tg4">📋 Rahul, 2 days ago:<br>Q3 deadline concern. Suggested 2-week extension. Seemed stressed.<div class="ts">11:43 PM</div></div>
+          <div class="tgm user" id="tg5">Email Priya about tomorrow's meeting<div class="ts">11:44 PM</div></div>
+          <div class="tgm bot" id="tg6">✉️ Drafted in your tone → <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5626243f2f37162139243d7835393b">[email&#160;protected]</a><br><span style="color:var(--green)">✅ Delivered.</span><div class="ts">11:44 PM</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--red);letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px">Available Commands</div>
+      <div class="cmd-list">
+        <div class="cmd-item reveal" style="transition-delay:.05s"><div class="cmd-icon">📞</div><div><div class="cmd-txt">"Call [contacts] about [topic]"</div><div class="cmd-desc">Triggers Research Calls — AI calls everyone and reports patterns</div></div></div>
+        <div class="cmd-item reveal" style="transition-delay:.1s"><div class="cmd-icon">🧠</div><div><div class="cmd-txt">"What did [person] say about [topic]?"</div><div class="cmd-desc">Queries your indexed memory across all sources</div></div></div>
+        <div class="cmd-item reveal" style="transition-delay:.15s"><div class="cmd-icon">✉️</div><div><div class="cmd-txt">"Send [channel] to [person] about [topic]"</div><div class="cmd-desc">Drafts in your voice, dispatches to the right channel</div></div></div>
+        <div class="cmd-item reveal" style="transition-delay:.2s"><div class="cmd-icon">👻</div><div><div class="cmd-txt">"Activate Ghost Mode"</div><div class="cmd-desc">Arms conference bridge for next forwarded call</div></div></div>
+        <div class="cmd-item reveal" style="transition-delay:.25s"><div class="cmd-icon">📊</div><div><div class="cmd-txt">"Give me today's summary"</div><div class="cmd-desc">Morning briefing of all overnight activity</div></div></div>
+        <div class="cmd-item reveal" style="transition-delay:.3s"><div class="cmd-icon">🤖</div><div><div class="cmd-txt">"Tell [person] I'll call at 5pm"</div><div class="cmd-desc">Body Double calls or messages on your behalf</div></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- DISPATCHER -->
+<section id="dispatcher">
+<div class="sec-wrap" style="background:var(--bg2)">
+  <div class="eyebrow">Feature 06</div>
+  <h2 class="sec-h">Voice Dispatcher — <span class="r">All Channels, One Command</span></h2>
+  <p class="sec-p">One command dispatches simultaneously across Email, Telegram, Discord, and Voice. Context-aware tone per channel, per contact — automatically.</p>
+  <div class="two-col reveal">
+    <div>
+      <div class="ch-grid" id="chGrid">
+        <div class="ch-card" id="ch1"><div class="ch-icon">📧</div><div class="ch-name">Email</div><div class="ch-st" id="chs1">Standby</div></div>
+        <div class="ch-card" id="ch2"><div class="ch-icon">✈️</div><div class="ch-name">Telegram</div><div class="ch-st" id="chs2">Standby</div></div>
+        <div class="ch-card" id="ch3"><div class="ch-icon">🎮</div><div class="ch-name">Discord</div><div class="ch-st" id="chs3">Standby</div></div>
+        <div class="ch-card" id="ch4"><div class="ch-icon">📞</div><div class="ch-name">Voice Call</div><div class="ch-st" id="chs4">Standby</div></div>
+      </div>
+      <div class="disp-timeline reveal" style="transition-delay:.2s">
+        <div class="dt-title">📡 Dispatch Log</div>
+        <div class="dt-ev" id="dte1"><div class="dt-dc"><div class="dt-dot r"></div><div class="dt-ln"></div></div><div><div class="dt-lbl">Command received</div><div class="dt-time">T+0ms · "Alert team — server outage"</div></div></div>
+        <div class="dt-ev" id="dte2"><div class="dt-dc"><div class="dt-dot r"></div><div class="dt-ln"></div></div><div><div class="dt-lbl">LLM drafting 4 channel messages</div><div class="dt-time">T+320ms · Context-aware tone per channel</div></div></div>
+        <div class="dt-ev" id="dte3"><div class="dt-dc"><div class="dt-dot r"></div><div class="dt-ln"></div></div><div><div class="dt-lbl">All 4 channels dispatched simultaneously</div><div class="dt-time">T+1.2s · Email + Telegram + Discord + Voice</div></div></div>
+        <div class="dt-ev" id="dte4"><div class="dt-dc"><div class="dt-dot g"></div><div class="dt-ln"></div></div><div><div class="dt-lbl">All deliveries confirmed ✅</div><div class="dt-time">T+2.8s · 4 recipients notified</div></div></div>
+        <div class="dt-ev" id="dte5"><div class="dt-dc"><div class="dt-dot g"></div></div><div><div class="dt-lbl">Summary sent to Telegram</div><div class="dt-time">T+3.1s · Complete</div></div></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card reveal" style="transition-delay:.1s"><div class="card-tag">Tone Intelligence</div><div class="card-h">Right Voice for Every Channel</div><div class="card-b">Email gets formal paragraphs. Telegram gets a punchy 2-liner. Discord gets channel-formatted post. Voice gets a natural spoken script. Same content, perfect format.</div></div>
+      <div class="card reveal" style="transition-delay:.2s"><div class="card-tag">Contact Awareness</div><div class="card-h">Knows Who It's Talking To</div><div class="card-b">Contacts have types — friend, colleague, manager. AI adjusts every message based on your relationship history with that person automatically.</div></div>
+      <div class="card reveal" style="transition-delay:.3s"><div class="card-tag">Speed</div><div class="card-h">Under 3 Seconds</div><div class="card-b">Command to all channels delivered in under 3 seconds. Faster than opening a single email client, writing a message, and hitting send once.</div></div>
+      <div class="card reveal" style="transition-delay:.4s"><div class="card-tag">Hinglish Support</div><div class="card-h">Speaks Your Language</div><div class="card-b">Configured for seamless Hindi-English switching. Command in Hinglish, receive reports in Hinglish. No language rigidity.</div></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- AMBIENT INTELLIGENCE -->
+<section id="ambient">
+<div class="sec-wrap">
+  <div class="eyebrow">Feature 07</div>
+  <h2 class="sec-h">Ambient Intelligence — <span class="r">AI That Hears What You Miss</span></h2>
+  <p class="sec-p">With your permission, NitiVox silently monitors background sounds during calls or in the background. A fall near an elderly parent. A smoke alarm going off. A baby crying too long. You get a silent Telegram alert — no interruption, just awareness.</p>
+  <div class="two-col reveal">
+    <div>
+      <!-- PERMISSION TOGGLE -->
+      <div class="perm-toggle">
+        <div>
+          <div class="pt-label">🎙️ Ambient Monitoring</div>
+          <div class="pt-sub">AI listens to background sounds and alerts you silently</div>
+        </div>
+        <div class="toggle-pill" id="ambToggle" onclick="toggleAmb()"></div>
+      </div>
+      <!-- LIVE NOISE MONITOR -->
+      <div class="noise-monitor">
+        <div class="nm-title">🔊 Live Background Analysis</div>
+        <!-- Live waveform -->
+        <div class="waveform-live" id="ambWave">
+          <div class="wlb" style="height:6px"></div><div class="wlb" style="height:14px"></div>
+          <div class="wlb" style="height:8px"></div><div class="wlb" style="height:22px"></div>
+          <div class="wlb" style="height:6px"></div><div class="wlb" style="height:18px"></div>
+          <div class="wlb" style="height:10px"></div><div class="wlb" style="height:28px"></div>
+          <div class="wlb" style="height:6px"></div><div class="wlb" style="height:16px"></div>
+          <div class="wlb" style="height:20px"></div><div class="wlb" style="height:8px"></div>
+          <div class="wlb" style="height:24px"></div><div class="wlb" style="height:6px"></div>
+          <div class="wlb" style="height:12px"></div><div class="wlb" style="height:18px"></div>
+        </div>
+        <!-- Detected events -->
+        <div class="noise-events">
+          <div class="noise-ev alert" id="nev1">
+            <div class="nev-icon">🚨</div>
+            <div style="flex:1">
+              <div class="nev-label">Impact sound detected</div>
+              <div class="nev-detail">Loud thud followed by prolonged silence — possible fall near Mom's phone</div>
+            </div>
+            <div class="nev-time">9:42 PM</div>
+          </div>
+          <div class="noise-ev warn" id="nev2">
+            <div class="nev-icon">🔔</div>
+            <div style="flex:1">
+              <div class="nev-label">Alert tone detected</div>
+              <div class="nev-detail">High-pitched repeating beep — matches smoke alarm frequency pattern</div>
+            </div>
+            <div class="nev-time">9:43 PM</div>
+          </div>
+          <div class="noise-ev warn" id="nev3">
+            <div class="nev-icon">👶</div>
+            <div style="flex:1">
+              <div class="nev-label">Infant distress — 4 minutes</div>
+              <div class="nev-detail">Baby crying continuously detected for 4+ minutes without pause</div>
+            </div>
+            <div class="nev-time">9:44 PM</div>
+          </div>
+          <div class="noise-ev info" id="nev4">
+            <div class="nev-icon">✅</div>
+            <div style="flex:1">
+              <div class="nev-label">Voice response detected</div>
+              <div class="nev-detail">Adult voice heard — situation appears resolved. Monitoring continues.</div>
+            </div>
+            <div class="nev-time">9:46 PM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card reveal" style="transition-delay:.1s;background:rgba(229,62,62,.04);border-color:rgba(229,62,62,.2)">
+        <div class="card-tag">Permission First</div>
+        <div class="card-h">You Control When It Listens</div>
+        <div class="card-b">Ambient monitoring is off by default. You enable it per session or permanently in settings. The AI never listens without an explicit opt-in — no exceptions.</div>
+      </div>
+      <div class="card reveal" style="transition-delay:.2s">
+        <div class="card-tag">What It Detects</div>
+        <div class="card-h">Environmental + Emotional Signals</div>
+        <div class="card-b">Falls and impact sounds. Smoke and CO alarms. Baby distress. Raised voices or arguments. Prolonged silence after a sound. Multiple voices when you said you'd be alone.</div>
+      </div>
+      <div class="card reveal" style="transition-delay:.3s">
+        <div class="card-tag">Silent Alerts Only</div>
+        <div class="card-h">Never Interrupts. Always Aware.</div>
+        <div class="card-b">Every detected event goes to Telegram as a silent notification — no sound, no vibration on the monitored device. You stay informed without disrupting anything.</div>
+      </div>
+      <div class="card reveal" style="transition-delay:.4s;background:rgba(34,197,94,.04);border-color:rgba(34,197,94,.15)">
+        <div class="card-tag">Who This Is For</div>
+        <div class="card-h">Elderly Parents. New Babies. Solo Living.</div>
+        <div class="card-b">A parent living alone across the city. A newborn in another room. Someone recovering from surgery. Ambient Intelligence gives you passive awareness without invasive surveillance.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- CALL MONITORING -->
+<section id="callmonitor">
+<div class="sec-wrap" style="background:var(--bg2)">
+  <div class="eyebrow">Feature 08</div>
+  <h2 class="sec-h">Silent Call Monitor — <span class="r">AI in the Background, Always</span></h2>
+  <p class="sec-p">On any call routed through your NitiVox number, the AI joins silently as a background listener — transcribing in real time, detecting emotional shifts, flagging key moments, and building your call memory. All without saying a single word.</p>
+  <div class="two-col reveal">
+    <div>
+      <!-- FLOW DIAGRAM -->
+      <div class="monitor-flow">
+        <div class="mf-title">⚡ How Silent Monitoring Works</div>
+        <div class="mf-stage" id="mfs1">
+          <div class="mf-dot-col"><div class="mf-dot" style="background:var(--red)"></div><div class="mf-ln"></div></div>
+          <div class="mf-content">
+            <div class="mf-label">Call routes through your Twilio number</div>
+            <div class="mf-detail">One-time call forwarding setup via USSD code. All calls land on NitiVox infrastructure — full audio access, no carrier restrictions.</div>
+          </div>
+        </div>
+        <div class="mf-stage" id="mfs2">
+          <div class="mf-dot-col"><div class="mf-dot" style="background:var(--red)"></div><div class="mf-ln"></div></div>
+          <div class="mf-content">
+            <div class="mf-label">AI joins as a silent third party</div>
+            <div class="mf-detail">Conference bridge created instantly. You and the caller are on the call. AI is present but completely muted and invisible — the caller hears only you.</div>
+          </div>
+        </div>
+        <div class="mf-stage" id="mfs3">
+          <div class="mf-dot-col"><div class="mf-dot" style="background:var(--red)"></div><div class="mf-ln"></div></div>
+          <div class="mf-content">
+            <div class="mf-label">Real-time transcription + analysis</div>
+            <div class="mf-detail">Deepgram transcribes both speakers simultaneously. LLM analyzes tone, detects key points, flags emotional shifts, and tracks commitments made.</div>
+          </div>
+        </div>
+        <div class="mf-stage" id="mfs4">
+          <div class="mf-dot-col"><div class="mf-dot" style="background:var(--red)"></div><div class="mf-ln"></div></div>
+          <div class="mf-content">
+            <div class="mf-label">Silent alerts pushed to your screen</div>
+            <div class="mf-detail">Key moments flagged live via WebSocket — "He just committed to Friday deadline", "Tone shifted — caller sounds frustrated". You see it, they don't.</div>
+          </div>
+        </div>
+        <div class="mf-stage" id="mfs5">
+          <div class="mf-dot-col"><div class="mf-dot" style="background:var(--green)"></div></div>
+          <div class="mf-content">
+            <div class="mf-label" style="color:var(--green)">Post-call — full intelligence stored ✅</div>
+            <div class="mf-detail">Complete transcript, sentiment analysis, action items, and key facts saved to memory. Available instantly when you ask about this contact later.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- LIVE TRANSCRIPT SIMULATION -->
+    <div>
+      <div class="live-transcript">
+        <div class="lt-header">
+          <div class="lt-title">📞 Live Call — You + Kabir · Silent Monitor Active</div>
+          <div class="lt-live"><div class="gdot"></div>Recording</div>
+        </div>
+        <div class="lt-body">
+          <div class="lt-line" id="ltl1"><span class="lt-speaker b">Kabir</span>Hey, so about the project handover — I was thinking next Thursday works?</div>
+          <div class="lt-line" id="ltl2"><span class="lt-speaker a">You</span>Thursday is fine. I'll have everything packaged by Wednesday evening.</div>
+          <div class="lt-alert" id="ltalt1">⚡ AI flagged: <strong>Commitment detected</strong> — "everything packaged by Wednesday evening" logged as action item</div>
+          <div class="lt-line" id="ltl3"><span class="lt-speaker b">Kabir</span>Perfect. Also, the client is getting a bit impatient — they've asked twice this week already.</div>
+          <div class="lt-alert" id="ltalt2">⚠️ AI flagged: <strong>Tone shift</strong> — Kabir sounds stressed. Client mentioned twice. Consider acknowledging the pressure.</div>
+          <div class="lt-line" id="ltl4"><span class="lt-speaker a">You</span>Understood, I'll send them a quick update today to keep them calm.</div>
+          <div class="lt-line" id="ltl5"><span class="lt-speaker b">Kabir</span>That would be great. One more thing — can you also add the API docs to the handover?</div>
+          <div class="lt-alert" id="ltalt3">⚡ AI flagged: <strong>New request</strong> — "API docs" added to handover checklist automatically</div>
+          <div class="lt-insight" id="ltins1">
+            <div style="font-family:var(--mono);font-size:9px;color:var(--green);margin-bottom:4px">// POST-CALL SUMMARY READY</div>
+            <strong>3 action items logged:</strong> Package project by Wed eve · Send client update today · Include API docs in handover<br>
+            <strong>Tone:</strong> Kabir was mildly stressed mid-call, recovered by end<br>
+            <span style="font-family:var(--mono);font-size:9px;color:var(--green)">✅ Stored to memory · Available when you ask about Kabir</span>
+          </div>
+        </div>
+      </div>
+      <div class="card reveal" style="margin-top:14px;transition-delay:.3s;background:rgba(229,62,62,.04);border-color:rgba(229,62,62,.15)">
+        <div class="card-tag">Technical Reality</div>
+        <div class="card-h">Works on Calls Through Your NitiVox Number</div>
+        <div class="card-b">This feature works on all calls routed through your Twilio number — outgoing calls your AI makes, and incoming calls via forwarding. Direct carrier calls on your personal SIM are outside this scope by design, preserving carrier privacy boundaries.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div id="login-anchor"></div>
+  <div class="cta-h">Your agent is<br><span class="r">ready to work.</span></div>
+  <p class="cta-p">Sign in and let NitiVox handle your world while you rest.</p>
+  <div class="cta-btns">
+    <button class="btn-r" style="padding:14px 44px;font-size:15px" onclick="window.location.href='/login'">Open Login / Signup</button>
+    <button class="btn-o" style="padding:14px 44px;font-size:15px" onclick="window.location.href='/login'">Sign In →</button>
+  </div>
+</section>
+
+<footer>
+  <div class="ft-logo">NitiVox.AI</div>
+  <div class="ft-txt">Niti (Sanskrit: Intelligence) + Vox (Latin: Voice) · Built by Aryan Mishra</div>
+  <div class="ft-live"><div class="gdot"></div>Live</div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+function scroll2(id){document.getElementById(id)?.scrollIntoView({behavior:'smooth'})}
+
+// REVEAL — robust multi-method
+function checkReveals(){
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<window.innerHeight*0.97&&r.bottom>0){
+      const delay=parseFloat(el.style.transitionDelay||'0')*1000;
+      setTimeout(()=>el.classList.add('visible'),delay);
+    }
+  });
+}
+// Observer with threshold 0
+try{
+  const ro=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        const delay=parseFloat(e.target.style.transitionDelay||'0')*1000;
+        setTimeout(()=>e.target.classList.add('visible'),delay);
+        ro.unobserve(e.target);
+      }
+    });
+  },{threshold:0,rootMargin:'0px 0px -20px 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+}catch(err){}
+// Scroll fallback
+window.addEventListener('scroll',checkReveals,{passive:true});
+// Run immediately and after short delay
+checkReveals();
+setTimeout(checkReveals,200);
+setTimeout(checkReveals,600);
+setTimeout(checkReveals,1200);
+
+// RESEARCH CALLS
+function animResearch(){
+  const cs=[{n:'cn1',s:'cs1',nm:'Rahul Singh'},{n:'cn2',s:'cs2',nm:'Priya Sharma'},{n:'cn3',s:'cs3',nm:'Vikram Nair'},{n:'cn4',s:'cs4',nm:'Sneha Patel'}];
+  cs.forEach(({n,s,nm},i)=>{
+    setTimeout(()=>{
+      const nd=document.getElementById(n),st=document.getElementById(s);
+      if(!nd||!st)return;
+      nd.classList.add('calling');st.textContent='📞 Calling...';st.className='cstatus active';
+      const p=Math.round(((i+1)/4)*100);
+      document.getElementById('rpb').style.width=p+'%';
+      document.getElementById('rpt').textContent='Calling '+nm+'...';
+      document.getElementById('rpp').textContent=p+'%';
+      setTimeout(()=>{nd.classList.remove('calling');nd.classList.add('done');st.textContent='✅ Done';st.className='cstatus done';if(p===100)document.getElementById('rpt').textContent='All calls complete'},2400);
+    },i*3200);
+  });
+}
+function animPatterns(){document.querySelectorAll('.pbar').forEach(b=>{b.style.width=b.dataset.w+'%'})}
+function animRChat(){
+  const show=(id,d)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('vis')},d);
+  show('rcm1',200);
+  setTimeout(()=>{const t=document.getElementById('rtyp1');if(t)t.classList.add('vis')},700);
+  setTimeout(()=>{const t=document.getElementById('rtyp1');if(t)t.classList.remove('vis')},1500);
+  show('rcm2',1500);show('rcm3',3200);
+}
+
+// BODY DOUBLE
+function switchBD(idx){document.querySelectorAll('.bdtab').forEach((t,i)=>t.classList.toggle('active',i===idx));document.querySelectorAll('.bd-scenario').forEach((s,i)=>s.style.display=i===idx?'block':'none');}
+function animTrain(){const items=['tr1','te1','tr2','te2','tr3','te3','tr4','te4'];items.forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('vis')},i*950));}
+function animBD(){animTrain()}
+
+// GHOST
+function animGhost(){['sug1','sug2','sug3'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('vis')},i*1100))}
+
+// TERMINAL
+function animTerm(){
+  for(let i=1;i<=7;i++)setTimeout(()=>{const el=document.getElementById('tl'+i);if(el)el.classList.add('vis')},i*380);
+  ['idx1','idx2','idx3','idx4'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el){el.style.opacity='1';el.style.transform='translateX(0)'}},i*300+400));
+}
+
+// TELEGRAM + RESEARCH REPORT
+function animTG(){
+  const delays=[200,900,1700,2400,3200,3900];
+  const t=document.getElementById('tgtyp');
+  setTimeout(()=>{if(t)t.classList.add('vis')},500);
+  setTimeout(()=>{if(t)t.classList.remove('vis')},850);
+  ['tg1','tg2','tg3','tg4','tg5','tg6'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('vis')},delays[i]));
+}
+
+// DISPATCH
+function animDispatch(){
+  const chs=[{c:'ch1',s:'chs1',l:'Sending...',d:'✅ Sent'},{c:'ch2',s:'chs2',l:'Sending...',d:'✅ Sent'},{c:'ch3',s:'chs3',l:'Sending...',d:'✅ Sent'},{c:'ch4',s:'chs4',l:'Dialing...',d:'✅ Delivered'}];
+  chs.forEach(({c,s,l,d},i)=>{
+    setTimeout(()=>{
+      const card=document.getElementById(c),st=document.getElementById(s);
+      if(!card||!st)return;
+      card.classList.add('active');st.textContent=l;st.className='ch-st sending';
+      setTimeout(()=>{st.textContent=d;st.className='ch-st sent'},1100);
+    },i*550);
+  });
+  for(let i=1;i<=5;i++)setTimeout(()=>{const el=document.getElementById('dte'+i);if(el)el.classList.add('vis')},i*650);
+}
+
+// SECTION TRIGGERS
+function animResearchExtra(){
+  ['rcte1','rcte2','rcte3','rcte4','rcte5'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('vis')},i*700+600));
+  setTimeout(()=>{const el=document.getElementById('rcrm1');if(el)el.classList.add('vis')},4400);
+  setTimeout(()=>{const el=document.getElementById('rcrm2');if(el)el.classList.add('vis')},5400);
+}
+// AMBIENT INTELLIGENCE
+function animAmb(){
+  // Animate waveform bars randomly
+  const bars=document.querySelectorAll('.wlb');
+  setInterval(()=>{bars.forEach(b=>{const h=Math.floor(Math.random()*28)+4;b.style.height=h+'px';b.style.opacity=(h/32*0.7+0.3).toFixed(2)})},120);
+  // Show noise events sequentially
+  ['nev1','nev2','nev3','nev4'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('vis')},i*1200+400));
+}
+function toggleAmb(){
+  const t=document.getElementById('ambToggle');
+  if(t)t.classList.toggle('off');
+}
+// CALL MONITOR
+function animCallMonitor(){
+  // Flow stages
+  ['mfs1','mfs2','mfs3','mfs4','mfs5'].forEach((id,i)=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('vis')},i*500+200));
+  // Live transcript lines
+  const tlines=[
+    {id:'ltl1',d:2800},{id:'ltl2',d:3800},
+    {id:'ltalt1',d:4600},{id:'ltl3',d:5600},
+    {id:'ltalt2',d:6400},{id:'ltl4',d:7400},
+    {id:'ltl5',d:8400},{id:'ltalt3',d:9200},
+    {id:'ltins1',d:10400}
+  ];
+  tlines.forEach(({id,d})=>setTimeout(()=>{const el=document.getElementById(id);if(el)el.classList.add('vis')},d));
+}
+const anims={research:[animResearch,animRChat,animPatterns,animResearchExtra],bodydouble:[animBD],ghostmode:[animGhost],intel:[animTerm],telegram:[animTG],dispatcher:[animDispatch],ambient:[animAmb],callmonitor:[animCallMonitor]};
+Object.entries(anims).forEach(([id,fns])=>{
+  const sec=document.getElementById(id);if(!sec)return;
+  let fired=false;
+  try{
+    const o=new IntersectionObserver(entries=>{
+      if(entries[0].isIntersecting&&!fired){fired=true;fns.forEach(f=>f());o.unobserve(sec)}
+    },{threshold:0,rootMargin:'0px 0px -80px 0px'});
+    o.observe(sec);
+  }catch(err){}
+  // Scroll fallback for section animations
+  function checkSec(){
+    if(fired)return;
+    const r=sec.getBoundingClientRect();
+    if(r.top<window.innerHeight*0.9){fired=true;fns.forEach(f=>f())}
+  }
+  window.addEventListener('scroll',checkSec,{passive:true});
+  setTimeout(checkSec,300);
+});
+</script>
+</body>
 </html>
+
+

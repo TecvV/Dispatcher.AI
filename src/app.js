@@ -14,6 +14,7 @@ import listenerRoutes from "./routes/listeners.js";
 import escalationRoutes from "./routes/escalation.js";
 import agentRoutes from "./routes/agent.js";
 import voiceRoutes from "./routes/voice.js";
+import nitiVoxRoutes from "./routes/nitivox.js";
 
 let mongoInitPromise = null;
 async function ensureMongoConnected() {
@@ -38,8 +39,6 @@ export function createApp() {
   app.use(express.urlencoded({ extended: false, limit: "20mb" }));
   app.use(express.static(publicDir, { index: false }));
 
-  // In serverless (Vercel), src/server.js is not executed.
-  // Ensure Mongo is initialized once before any /api handler runs.
   app.use("/api", async (req, res, next) => {
     try {
       await ensureMongoConnected();
@@ -53,7 +52,7 @@ export function createApp() {
     const states = ["disconnected", "connected", "connecting", "disconnecting"];
     res.json({
       ok: true,
-      service: "wca-ai-agentic-backend",
+      service: "nitivox-ai-platform",
       serverTime: new Date().toISOString(),
       uptimeSec: Math.floor(process.uptime()),
       db: {
@@ -73,30 +72,14 @@ export function createApp() {
   app.use("/api/escalation", escalationRoutes);
   app.use("/api/agent", agentRoutes);
   app.use("/api/voice", voiceRoutes);
+  app.use("/api/nitivox", nitiVoxRoutes);
 
-  app.get("/", (req, res) => {
-    res.sendFile(path.join(publicDir, "landing.html"));
-  });
-
-  app.get("/login", (req, res) => {
-    res.sendFile(path.join(publicDir, "login.html"));
-  });
-
-  app.get("/dashboard", (req, res) => {
-    res.sendFile(path.join(publicDir, "dashboard.html"));
-  });
-
-  app.get("/reset-password", (req, res) => {
-    res.sendFile(path.join(publicDir, "reset-password.html"));
-  });
-
-  app.get("/chat", (req, res) => {
-    res.sendFile(path.join(publicDir, "chat.html"));
-  });
-
-  app.get("/escalation", (req, res) => {
-    res.sendFile(path.join(publicDir, "escalation.html"));
-  });
+  app.get("/", (req, res) => res.sendFile(path.join(publicDir, "landing.html")));
+  app.get("/login", (req, res) => res.sendFile(path.join(publicDir, "login.html")));
+  app.get("/dashboard", (req, res) => res.sendFile(path.join(publicDir, "dashboard.html")));
+  app.get("/chat", (req, res) => res.sendFile(path.join(publicDir, "chat.html")));
+  app.get("/escalation", (req, res) => res.sendFile(path.join(publicDir, "escalation.html")));
+  app.get("/reset-password", (req, res) => res.sendFile(path.join(publicDir, "reset-password.html")));
 
   app.use((err, req, res, next) => {
     console.error(err);
@@ -106,6 +89,5 @@ export function createApp() {
   return app;
 }
 
-// Vercel Serverless entry expects a default export handler.
 const app = createApp();
 export default app;

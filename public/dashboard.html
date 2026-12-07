@@ -3,138 +3,133 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dispatcher.AI Dashboard</title>
+    <title>NitiVox.AI | Voice Console</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/ui.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/nitivox.css" />
   </head>
-  <body class="dashboard-page">
-    <main class="shell">
-      <nav class="site-nav">
-        <div class="site-brand">Dispatcher.AI</div>
-        <div class="site-links">
-          <a class="site-link active" href="/dashboard">Dashboard</a>
-          <a class="site-link" href="/chat">Dispatch Console</a>
-          <a class="site-link" href="/escalation">Escalation Hub</a>
-          <button id="changePasswordBtn" class="site-link">Change Password</button>
-          <button id="logoutBtn" class="site-link">Logout</button>
+  <body class="nitivox-page">
+    <main class="n-shell">
+      <nav class="n-nav">
+        <div class="n-brand">
+          <strong>NitiVox.AI</strong>
+          <span>Autonomous Voice Intelligence Agent</span>
+        </div>
+        <div class="n-links">
+          <a class="n-link active" href="/dashboard">Voice Console</a>
+          <a class="n-link" href="/chat">Intelligence Hub</a>
+          <a class="n-link" href="/escalation">Agent Lab</a>
+          <button id="logoutBtn" class="n-btn-ghost" type="button">Logout</button>
         </div>
       </nav>
-      <section class="dashboard-bento">
-        <header class="top panel">
-          <div>
-            <h1>Dashboard</h1>
-            <p id="hello" class="muted"></p>
-          </div>
-        </header>
 
-        <section class="panel dashboard-kpi" id="dashboardKpi">
-          <div class="kpi-card">
-            <span class="kpi-label">Trusted Contacts</span>
-            <strong id="kpiContacts" class="kpi-value">0</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Discord Channels</span>
-            <strong id="kpiDiscord" class="kpi-value">0</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Crisis-Enabled Destinations</span>
-            <strong id="kpiCrisis" class="kpi-value">0</strong>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Mood Stability Index</span>
-            <strong id="kpiMood" class="kpi-value">0%</strong>
-          </div>
+      <section class="n-hero">
+        <section class="n-panel">
+          <h2 class="n-headline">Voice-first operations for <span>calls, memory, and follow-through</span></h2>
+          <p id="welcomeText" class="n-sub">NitiVox launches outbound research calls and keeps reusable call intelligence ready for the next conversation.</p>
+          <div id="overviewKpis" class="n-kpis"></div>
+        </section>
+        <section class="n-panel soft">
+          <h3 class="n-section-title">Inbound Voice Coverage</h3>
+          <p class="n-muted">If you miss a forwarded call, NitiVox can answer in the background using saved memory, live reasoning, and safe follow-up behavior. This inbound body-double behavior runs automatically and does not require a manual UI trigger.</p>
+          <ul class="n-bullets" style="margin-top: 1rem;">
+            <li>Uses saved memory, prior call logs, and voice training to answer naturally.</li>
+            <li>Avoids fabricated facts and creates an internal follow-up task if something user-specific is unknown.</li>
+            <li>Saves the call outcome and captured key ideas into the Intelligence Hub after the conversation ends.</li>
+          </ul>
+        </section>
+      </section>
+
+      <section class="n-grid">
+        <section class="n-stack">
+          <section class="n-panel">
+            <div class="n-row-between">
+              <div>
+                <h3 class="n-section-title">Research Calls</h3>
+                <p class="n-muted">NitiVox calls multiple people on your behalf, asks the same objective in a natural voice flow, and later synthesizes patterns.</p>
+              </div>
+              <button id="synthesizeBtn" class="n-btn-ghost" type="button">Synthesize latest findings</button>
+            </div>
+            <div class="n-form-grid single" style="margin-top: 1rem;">
+              <div class="n-field">
+                <label for="researchObjective">Research objective</label>
+                <input id="researchObjective" placeholder="What is the decision or question NitiVox should investigate?" />
+              </div>
+              <div class="n-field">
+                <label for="researchScript">What should NitiVox tell people?</label>
+                <textarea id="researchScript" placeholder="Describe what the AI should say, what it should ask, and what kind of answer it should collect."></textarea>
+              </div>
+              <div class="n-field">
+                <label for="researchLanguage">Call language</label>
+                <select id="researchLanguage">
+                  <option value="hinglish">Hinglish</option>
+                  <option value="english">English</option>
+                  <option value="hindi">Hindi</option>
+                </select>
+              </div>
+            </div>
+            <h4 class="n-section-title" style="margin-top: 1rem;">Choose contacts with phone numbers</h4>
+            <div id="contactPicker" class="n-contact-grid"></div>
+            <div class="n-inline" style="margin-top: 1rem;">
+              <button id="launchResearchBtn" class="n-btn" type="button">Launch Research Calls</button>
+              <span class="n-muted">Guest mode can browse the flow but cannot place real telephony calls.</span>
+            </div>
+          </section>
+
+          <section class="n-panel">
+            <h3 class="n-section-title">Recent Voice Activity</h3>
+            <div id="recentCalls" class="n-log-grid"></div>
+          </section>
         </section>
 
-        <section class="panel stack dashboard-main">
-          <h2>Trusted Contacts</h2>
-          <p class="muted">Add doctor, psychiatrist, family, friends, partner, or custom contact type. These can be used for crisis outreach and meet scheduling.</p>
-          <div class="grid-2">
-            <input id="contactName" placeholder="Contact name" />
-            <input id="contactEmail" placeholder="Contact email" />
-            <input id="contactPhone" placeholder="Phone number for voice call (optional, E.164 preferred)" />
-            <input id="contactTelegram" placeholder="Telegram chat ID (optional)" />
-            <div class="muted" style="grid-column: 1 / -1;">
-              <strong>How to get Telegram Chat ID:</strong><br />
-              1. Ask contact to open Telegram and search <code>@RawDataBot</code>.<br />
-              2. Ask them to send <code>/start</code>. They will get JSON; use <code>message -&gt; chat -&gt; id</code>.<br />
-              3. Ask them to share that ID and enter it above.
+        <aside class="n-stack">
+          <section class="n-panel soft">
+            <h3 class="n-section-title">Add contact</h3>
+            <div class="n-form-grid single">
+              <div class="n-field"><label>Name</label><input id="contactName" placeholder="Contact name" /></div>
+              <div class="n-field"><label>Email</label><input id="contactEmail" placeholder="name@example.com" /></div>
+              <div class="n-field"><label>Phone</label><input id="contactPhone" placeholder="+91..." /></div>
+              <div class="n-field"><label>Type</label>
+                <select id="contactType">
+                  <option value="friend">Friend</option>
+                  <option value="family">Family</option>
+                  <option value="doctor">Doctor</option>
+                  <option value="psychiatrist">Psychiatrist</option>
+                  <option value="bf">BF</option>
+                  <option value="gf">GF</option>
+                  <option value="spouse">Spouse</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
             </div>
-            <select id="contactType">
-              <option value="doctor">Doctor</option>
-              <option value="psychiatrist">Psychiatrist</option>
-              <option value="family">Family</option>
-              <option value="friend">Friend</option>
-              <option value="bf">BF</option>
-              <option value="gf">GF</option>
-              <option value="spouse">Spouse</option>
-              <option value="other">Other</option>
-            </select>
-            <input id="contactTypeCustom" placeholder="Enter custom type (only for Other)" style="display: none;" />
-            <label class="toggle-row"><input id="contactCrisis" type="checkbox" /> <span>Notify on crisis</span></label>
-          </div>
-          <div class="row">
-            <button id="addContactBtn">Add Contact</button>
-          </div>
-          <div id="contactList" class="contacts"></div>
-
-          <h2>Discord Channels (Independent)</h2>
-          <p class="muted">Add Discord webhook channels independently. Chat will ask which channel to use when multiple channels exist.</p>
-          <div class="grid-2">
-            <input id="discordChannelName" placeholder="Channel label (e.g., Study Group)" />
-            <input id="discordChannelWebhook" placeholder="Discord webhook URL" />
-            <label class="toggle-row"><input id="discordChannelCrisis" type="checkbox" /> <span>Notify on crisis</span></label>
-            <div class="muted" style="grid-column: 1 / -1;">
-              <strong>How to get Discord Channel Webhook:</strong><br />
-              1. Open your Discord server channel settings for the target text channel.<br />
-              2. Go to <code>Integrations -&gt; Webhooks</code> and click <code>Create Webhook</code>.<br />
-              3. Choose the channel, then click <code>Copy Webhook URL</code> and paste it above.
+            <div class="n-inline" style="margin-top: 1rem;">
+              <button id="addContactBtn" class="n-btn-ghost" type="button">Save Contact</button>
             </div>
-          </div>
-          <div class="row">
-            <button id="addDiscordChannelBtn">Add Discord Channel</button>
-          </div>
-          <div id="discordChannelList" class="contacts"></div>
-        </section>
+          </section>
 
-        <aside class="panel stack dashboard-side">
-          <h2>Insights & Integrations</h2>
-          <p id="googleStatus" class="muted">Google Connected: Unknown</p>
-          <div class="panel-soft">
-            <h3>Daily Mood Report</h3>
-            <p id="dailyReport" class="muted">No daily report yet.</p>
-            <div id="dailyBars" class="mood-bars"></div>
-          </div>
-          <div class="panel-soft">
-            <h3>Weekly Mood Report</h3>
-            <p id="weeklyReport" class="muted">No weekly report yet.</p>
-            <div id="weeklyBars" class="mood-bars"></div>
-          </div>
-          <div class="panel-soft">
-            <h3>Monthly Mood Report</h3>
-            <p id="monthlyReport" class="muted">No monthly report yet.</p>
-            <div id="monthlyBars" class="mood-bars"></div>
-          </div>
-          <button id="genReportsBtn" class="ghost">Generate Daily/Weekly/Monthly Reports</button>
-          <button id="connectGoogleBtn" class="ghost">Connect Google Account</button>
-          <button id="disconnectGoogleBtn" class="ghost">Disconnect Google Account</button>
-          <p class="muted">This enables Gmail draft/send and Google Meet scheduling.</p>
-          <h3>Recent Notifications</h3>
-          <ul id="notifications" class="list"></ul>
+          <section class="n-panel soft">
+            <h3 class="n-section-title">Research synthesis</h3>
+            <div id="researchSynthesis" class="n-empty">Run synthesis after calls finish and NitiVox will extract consensus, disagreements, and a practical recommendation.</div>
+          </section>
+
+          <section class="n-panel soft">
+            <h3 class="n-section-title">Ghost Mode + Silent Monitor</h3>
+            <ul class="n-bullets">
+              <li>Ghost Mode lets you silently join a forwarded call while NitiVox handles the conversation.</li>
+              <li>Silent Call Monitor captures commitments, emotional shifts, and concrete next actions.</li>
+              <li>Use the Agent Lab to configure monitoring, language, and Telegram command center behavior.</li>
+            </ul>
+          </section>
         </aside>
       </section>
 
-      <section class="dashboard-foot">
-        <section id="liveStatusBox" class="live-status">
-          <p data-live-main>Enter details to login or sign up.</p>
-          <p data-live-sub class="muted">Checking live website status...</p>
-        </section>
+      <section id="liveStatusBox" class="live-status">
+        <p data-live-main>Voice Console ready.</p>
+        <p data-live-sub class="n-muted">NitiVox is standing by.</p>
       </section>
     </main>
     <script type="module" src="/status-widget.js"></script>
     <script type="module" src="/dashboard.js"></script>
   </body>
 </html>
-

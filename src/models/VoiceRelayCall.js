@@ -25,6 +25,9 @@ const voiceRelayCallSchema = new mongoose.Schema(
     mediaPacketCount: { type: Number, default: 0 },
     streamStartedAt: { type: Date, default: null },
     streamStoppedAt: { type: Date, default: null },
+    aiMode: { type: Boolean, default: false },
+    aiRole: { type: String, default: "supportive_companion" },
+    language: { type: String, default: "en-IN" },
     turns: [
       {
         role: { type: String, enum: ["caller", "assistant"], required: true },

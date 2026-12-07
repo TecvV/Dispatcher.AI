@@ -129,7 +129,7 @@ export function initRealtime(server) {
       const preToken = String(url.searchParams.get("t") || "");
       let preValidatedRelayCall = null;
       if (preRelayCallId && preToken) {
-        const found = await VoiceRelayCall.findById(preRelayCallId).select("_id token userId contactId callSid message").lean();
+        const found = await VoiceRelayCall.findById(preRelayCallId).select("_id token userId contactId callSid message aiMode language").lean();
         if (found?._id && preToken === found.token) {
           preValidatedRelayCall = found;
           ws.relayCallId = String(found._id);
@@ -159,7 +159,7 @@ export function initRealtime(server) {
           const relayCallId = String(params.relayCallId || "");
           const token = String(params.t || "");
           if (relayCallId && token) {
-            relayCall = await VoiceRelayCall.findById(relayCallId).select("_id token userId contactId callSid message").lean();
+            relayCall = await VoiceRelayCall.findById(relayCallId).select("_id token userId contactId callSid message aiMode language").lean();
           } else {
             relayCall = preValidatedRelayCall;
           }

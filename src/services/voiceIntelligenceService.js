@@ -2,6 +2,7 @@ import { VoiceRelayCall } from "../models/VoiceRelayCall.js";
 import { Contact } from "../models/Contact.js";
 import { User } from "../models/User.js";
 import { summarizeVoiceCallContactInsights } from "./llm.js";
+import { refreshVoiceCompanionProfile } from "./voiceCompanionMemoryService.js";
 
 function normalizeText(s) {
   return String(s || "")
@@ -129,6 +130,14 @@ export async function maybeExtractVoiceCallIntelligence(relayCallId, options = {
       intelligenceExtractedAt: new Date()
     }
   });
+
+  if (call.aiMode) {
+    try {
+      await refreshVoiceCompanionProfile(call.userId, call.aiRole || "supportive_companion");
+    } catch (err) {
+      console.warn("[VOICE] failed to refresh companion profile", err?.message || err);
+    }
+  }
 
   return { ok: true, extracted: true, summary, keyPoints };
 }
